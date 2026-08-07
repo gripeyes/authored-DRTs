@@ -63,7 +63,15 @@ roles:
 
 file_rules:
   # --------------------------------------------------------------------------
-  # 01. Path/name overrides
+  # 01. Render-ready .tx files
+  # TX color pixels are already baked to scene-linear by maketx; data is Raw.
+  # Always read every .tx as Raw so filename tags cannot apply a second transform.
+  # --------------------------------------------------------------------------
+
+  - !<Rule> {name: tx, pattern: "*", extension: "tx", colorspace: Raw}
+
+  # --------------------------------------------------------------------------
+  # 02. Source path/name overrides
   # These are regex rules instead of pattern-only Basic Rules because some
   # OCIO builds reject extension: "*" with "file extension pattern is empty".
   # Keep these first so intentional naming beats generic file-extension rules.
@@ -71,6 +79,9 @@ file_rules:
 
   - !<Rule> {name: g22_rec709, regex: ".*[/_.-]g22_rec709[/_.-].*|.*[/_.-]g22_rec709\\..*|.*_g22_rec709_.*|.*_g22_rec709\\..*", colorspace: sRGB}
   - !<Rule> {name: g22_encoded_rec709, regex: ".*[/_.-]g22_encoded_rec709[/_.-].*|.*[/_.-]g22_encoded_rec709\\..*|.*_g22_encoded_rec709_.*|.*_g22_encoded_rec709\\..*", colorspace: sRGB}
+  # Specific linear-sRGB aliases must precede the broad srgb rules below.
+  - !<Rule> {name: lin_srgb, regex: ".*lin_srgb.*", colorspace: Linear Rec.709}
+  - !<Rule> {name: linear_srgb, regex: ".*linear_srgb.*", colorspace: Linear Rec.709}
   - !<Rule> {name: srgb_tx, regex: ".*[/_.-]srgb_tx[/_.-].*|.*[/_.-]srgb_tx\\..*|.*_srgb_tx_.*|.*_srgb_tx\\..*", colorspace: sRGB - Texture}
   - !<Rule> {name: srgb_texture, regex: ".*[/_.-]srgb_texture[/_.-].*|.*[/_.-]srgb_texture\\..*|.*_srgb_texture_.*|.*_srgb_texture\\..*", colorspace: sRGB - Texture}
   - !<Rule> {name: srgb_encoded_p3d65, regex: ".*[/_.-]srgb_encoded_p3d65[/_.-].*|.*[/_.-]srgb_encoded_p3d65\\..*|.*_srgb_encoded_p3d65_.*|.*_srgb_encoded_p3d65\\..*", colorspace: sRGB Encoded P3-D65}
@@ -99,17 +110,6 @@ file_rules:
   - !<Rule> {name: lin_rec709, regex: ".*lin_rec709.*", colorspace: Linear Rec.709}
   - !<Rule> {name: linrec709, regex: ".*linrec709.*", colorspace: Linear Rec.709}
   - !<Rule> {name: linear_rec709, regex: ".*linear_rec709.*", colorspace: Linear Rec.709}
-  - !<Rule> {name: lin_srgb, regex: ".*lin_srgb.*", colorspace: Linear Rec.709}
-  - !<Rule> {name: linear_srgb, regex: ".*linear_srgb.*", colorspace: Linear Rec.709}
-
-  # --------------------------------------------------------------------------
-  # 02. Houdini / MoonRay .tx rule
-  # Keep .tx Raw because utility .tx maps are data, and basecolor .tx should
-  # already be converted to Linear Rec.2020 by maketx/oiiotool before rendering.
-  # This avoids OCIO applying a second transform to .tx files.
-  # --------------------------------------------------------------------------
-
-  - !<Rule> {name: tx, pattern: "*", extension: "tx", colorspace: Raw}
 
   # --------------------------------------------------------------------------
   # 03. PBR / utility maps that are always data
