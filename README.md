@@ -36,10 +36,10 @@ Choose the config that matches the working pipeline:
 
 ```text
 config-2020.ocio                         # Scene-linear Rec.2020 working space
-config-acescg-ocio2.4-ACES_DRT2.0.ocio  # ACES 2.0, ACEScg / ACEScct working spaces
+config-acescg-ocio2.4-ACES2.0-D60-D65.ocio  # ACES 2.0, ACEScg / ACEScct working spaces
 ```
 
-`config-2020.ocio` is the original broad Rec.2020 config, including camera/log input spaces and utility views. `config-acescg-ocio2.4-ACES_DRT2.0.ocio` is the ACES 2.0 CG config: its default scene-linear space is ACEScg, its timing/compositing log space is ACEScct, and it includes extended texture/data file rules.
+`config-2020.ocio` is the original broad Rec.2020 config, including camera/log input spaces and utility views. `config-acescg-ocio2.4-ACES2.0-D60-D65.ocio` is the ACES 2.0 CG config: its default scene-linear space is ACEScg, its timing/compositing log space is ACEScct, and it includes extended texture/data file rules.
 
 Both configs provide the curated OpenDRT and JP2499DRT SDR view families for sRGB, Display P3, and Rec.1886. The ACES config retains its official ACES 2.0 SDR/HDR views alongside the authored DRT options.
 
@@ -133,7 +133,7 @@ For OpenDRT variants:
 
 ### ACEScg config workflow
 
-In `config-acescg-ocio2.4-ACES_DRT2.0.ocio`, authored linear CDL operations use ACEScg and authored log operations use ACEScct. OpenDRT converts to FilmLight E-Gamut2 T-LogE only immediately before its final display LUT. JP2499DRT variants also perform their creative operations in ACEScct, then enter the base JP2499 log/LUT display transform.
+In `config-acescg-ocio2.4-ACES2.0-D60-D65.ocio`, authored linear CDL operations use ACEScg and authored log operations use ACEScct. OpenDRT converts to FilmLight E-Gamut2 T-LogE only immediately before its final display LUT. JP2499DRT variants also perform their creative operations in ACEScct, then enter the base JP2499 log/LUT display transform.
 
 ## Sources And Credits
 
