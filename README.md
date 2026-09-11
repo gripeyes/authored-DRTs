@@ -46,7 +46,7 @@ Both configs provide the curated OpenDRT and JP2499 SDR families for sRGB, Displ
 
 ### Choosing a workflow
 
-Choose `config-2020.ocio` for a Linear Rec.2020 pipeline: existing scene-linear renders, textures, assets, or application defaults are already tagged or authored as Linear Rec.2020, and you want to preserve that working space. Its Rec.2020 RGB primaries use a D65 reference white.
+Choose `config-2020.ocio` for a Linear Rec.2020 pipeline: existing scene-linear renders, textures, assets, or application defaults are already tagged or authored as Linear Rec.2020, and you want to preserve that working space. Its Rec.2020 RGB primaries use a D65 reference white. It is also an interesting workflow to explore in its own right. Ideally, start a new project with this config selected from the outset; changing an established project to it can carry forward incompatible input tags, render defaults, or display-view assumptions.
 
 Choose `config-acescg-ocio2.4.ocio` for an ACEScg pipeline: ACES camera input transforms, ACES2065-1 interchange, ACEScg rendering/compositing, or ACEScct grading are part of the workflow. ACEScg uses the ACES AP1 RGB primaries with a D60 reference white.
 
