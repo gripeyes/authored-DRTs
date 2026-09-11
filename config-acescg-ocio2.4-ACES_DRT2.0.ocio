@@ -1,0 +1,1323 @@
+ocio_profile_version: 2.4
+
+environment:
+  {}
+search_path: "OpenDRT:OpenDRT/transfer-functions:2499DRT"
+strictparsing: true
+luma: [0.2126, 0.7152, 0.0722]
+name: aces2-official-tweaked
+description: |
+  Academy Color Encoding System - CG Config [COLORSPACES v3.0.0] [ACES v2.0] [OCIO v2.4]
+  --------------------------------------------------------------------------------------
+
+  This minimalistic "OpenColorIO" config is geared toward computer graphics artists requiring a lean config that does not include camera colorspaces and the less common displays and looks.
+
+  Local tweak:
+  - Based directly on the official upstream ACES 2.0 CG config for OCIO v2.4.
+  - Adds common Nuke-friendly roles, aliases, and extended file-classification rules.
+  - Adds authored OpenDRT SDR views without modifying ACES 2.0 transforms,
+    display transforms, color science, or roles.
+  - OpenDRT view processing: ACES scene reference -> ACEScg / ACEScct creative
+    operations -> FilmLight E-Gamut2 T-LogE -> matching OpenDRT display LUT.
+  - Adds the authored JP2499DRT SDR family. Its creative variant operations
+    run in ACEScct, then the base display transform converts through 2499 log
+    and applies the matching JP2499 LUT for sRGB, Display P3, or Rec.1886.
+
+roles:
+  aces_interchange: ACES2065-1
+  cie_xyz_d65_interchange: CIE XYZ-D65 - Display-referred
+  color_picking: sRGB Encoded Rec.709 (sRGB)
+  color_timing: ACEScct
+  compositing_linear: ACEScg
+  compositing_log: ACEScct
+  data: Raw
+  default: ACEScg
+  default_byte: sRGB Encoded Rec.709 (sRGB)
+  default_float: ACEScg
+  default_sequencer: sRGB Encoded Rec.709 (sRGB)
+  matte_paint: ACEScct
+  reference: ACES2065-1
+  rendering: ACEScg
+  scene_linear: ACEScg
+  srgb_linear: Linear Rec.709 (sRGB)
+  texture_paint: sRGB Encoded Rec.709 (sRGB)
+  # Substance Painter bitmap conventions, mapped to this config's ACES workflow.
+  substance_3d_painter_standard_srgb: sRGB Encoded Rec.709 (sRGB)
+  substance_3d_painter_bitmap_import_8bit: sRGB Encoded Rec.709 (sRGB)
+  substance_3d_painter_bitmap_import_16bit: sRGB Encoded Rec.709 (sRGB)
+  substance_3d_painter_bitmap_import_floating: ACEScg
+  substance_3d_painter_bitmap_export_8bit: sRGB Encoded Rec.709 (sRGB)
+  substance_3d_painter_bitmap_export_16bit: sRGB Encoded Rec.709 (sRGB)
+  substance_3d_painter_bitmap_export_floating: ACEScg
+  substance_3d_painter_substance_material: sRGB Encoded Rec.709 (sRGB)
+
+file_rules:
+  # Precedence: render-ready/data maps, explicit tags, PBR semantics, byte
+  # images, then floating-image defaults. Scene-linear assets default ACEScg.
+  - !<Rule> {name: TX_Raw, pattern: "*", extension: "tx", colorspace: Raw}
+
+  # Explicit intent in paths and filenames beats all generic rules.
+  - !<Rule> {name: Raw, regex: ".*[/_.-][rR][aA][wW][/_.-].*|.*[/_.-][rR][aA][wW]\\..*|.*_raw_.*|.*_raw\\..*", colorspace: Raw}
+  - !<Rule> {name: Data, regex: ".*[/_.-](data|noncolor|non_color|utility_raw)[/_.-].*|.*_(data|noncolor|non_color|utility_raw)_.*", colorspace: Raw}
+  - !<Rule> {name: ACEScg, regex: ".*(ACEScg|acescg|lin_ap1|lin_acescg).*", colorspace: ACEScg}
+  - !<Rule> {name: ACEScct, regex: ".*(ACEScct|acescct).*", colorspace: ACEScct}
+  - !<Rule> {name: ACES2065_1, regex: ".*(ACES2065-1|aces2065_1|lin_ap0).*", colorspace: ACES2065-1}
+  - !<Rule> {name: Linear_Rec2020, regex: ".*(Linear Rec\\.2020|lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020).*", colorspace: Linear Rec.2020}
+  - !<Rule> {name: Linear_Rec709, regex: ".*(Linear Rec\\.709|lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb).*", colorspace: Linear Rec.709 (sRGB)}
+  - !<Rule> {name: Gamma22_Rec709, regex: ".*(g22_rec709|g22_encoded_rec709).*", colorspace: Gamma 2.2 Encoded Rec.709}
+  - !<Rule> {name: sRGB_P3D65, regex: ".*(srgb_encoded_p3d65|srgb_p3d65|srgb_displayp3).*", colorspace: sRGB Encoded P3-D65}
+  - !<Rule> {name: sRGB_Texture, regex: ".*[/_.-](sRGB|srgb|srgb_tx|srgb_texture)[/_.-].*|.*_(sRGB|srgb|srgb_tx|srgb_texture)_.*", colorspace: sRGB Encoded Rec.709 (sRGB)}
+
+  # Data maps must be caught before generic color-bearing texture rules.
+  - !<Rule> {name: PBR_Data_Maps, regex: ".*(_(Normal|normal|NRM|nrm|Norm|norm|NormalGL|normalGL|NormalDX|normalDX|CoatNormal|coatNormal|Tangent|tangent|CoatTangent|coatTangent|Roughness|roughness|Rough|rough|Metallic|metallic|Metalness|metalness|Metal|metal|Height|height|Displacement|displacement|Disp|disp|Bump|bump|AmbientOcclusion|ambientOcclusion|Occlusion|occlusion|AO|ao|Glossiness|glossiness|Gloss|gloss|Cavity|cavity|Curvature|curvature|Thickness|thickness|Anisotropy|anisotropy|Aniso|aniso|Mask|mask|ID|id|MatID|matid|Opacity|opacity|Alpha|alpha|_nm|_nrm|_normal|_rough|_roughness|_rm|_metal|_metallic|_metalness|_mm|_height|_hm|_disp|_dm|_bump|_ao|_occ|_gloss|_gm|_cavity|_cm|_curv|_thick|_aniso|_anisotropy|_mask|_id|_opacity|_alpha|_arm|_orm|_om)).*", colorspace: Raw}
+  - !<Rule> {name: PBR_Scalar_Controls, regex: ".*(_(BaseWeight|baseWeight|base_weight|SpecularWeight|specularWeight|specular_weight|CoatWeight|coatWeight|coat_weight|CoatRoughness|coatRoughness|coat_roughness|TransmissionWeight|transmissionWeight|transmission_weight|TransmissionDepth|transmissionDepth|transmission_depth|Translucency|translucency|TranslucencyWeight|translucencyWeight|translucency_weight|SubsurfaceWeight|subsurfaceWeight|subsurface_weight|SubsurfaceRadius|subsurfaceRadius|subsurface_radius|FuzzWeight|fuzzWeight|fuzz_weight|FuzzRoughness|fuzzRoughness|fuzz_roughness|SheenWeight|sheenWeight|sheen_weight|EmissionWeight|emissionWeight|emission_weight|EmissionLuminance|emissionLuminance|emission_luminance|ThinFilmWeight|thinFilmWeight|thin_film_weight|ThinFilmThickness|thinFilmThickness|thin_film_thickness|ThinWalled|thinWalled|thin_walled|IOR|Ior|ior|SpecularIOR|specularIOR|specular_ior|CoatIOR|coatIOR|coat_ior|ThinFilmIOR|thinFilmIOR|thin_film_ior|IndexOfRefraction|indexOfRefraction|index_of_refraction)).*", colorspace: Raw}
+  - !<Rule> {name: PBR_Mask_Maps, regex: ".*(_(SubsurfaceMask|subsurfaceMask|subsurface_mask|SSSMask|sssMask|TransmissionMask|transmissionMask|transmission_mask|TranslucencyMask|translucencyMask|translucency_mask|SpecularLevel|specularLevel|specular_level|SpecularAmount|specularAmount|specular_amount|CoatMask|coatMask|coat_mask|SheenMask|sheenMask|sheen_mask)).*", colorspace: Raw}
+  - !<Rule> {name: Material_Color_Byte_Images, regex: ".*(_(SubsurfaceColor|subsurfaceColor|subsurface_color|SSSColor|sssColor|TransmissionColor|transmissionColor|transmission_color|TranslucencyColor|translucencyColor|translucency_color|SpecularColor|specularColor|specular_color|CoatColor|coatColor|coat_color|FuzzColor|fuzzColor|fuzz_color|SheenColor|sheenColor|sheen_color|EmissionColor|emissionColor|emission_color)).*\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: BaseColor_Byte_Images, regex: ".*(_(BaseColor|baseColor|basecolor|Base_Color|base_color|Albedo|albedo|Diffuse|diffuse|Diff|diff|Color|color|Colour|colour|Col|col|Base|base)).*\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$", colorspace: sRGB Encoded Rec.709 (sRGB)}
+
+  # USDZ embedded texture paths preserve their container's texture intent.
+  - !<Rule> {name: USDZ_Byte_Image, colorspace: sRGB Encoded Rec.709 (sRGB), regex: ".*[uu][ss][dd][zz]\\[.*(jpg|jpeg|tga|png|tif|tiff)\\]"}
+  - !<Rule> {name: USDZ_EXR, colorspace: ACEScg, regex: ".*[uu][ss][dd][zz]\\[.*[ee][xx][rr]\\]"}
+
+  - !<Rule> {name: JPEG, pattern: "*", extension: "jpg", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: JPEG_Long, pattern: "*", extension: "jpeg", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: TGA, pattern: "*", extension: "tga", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: PNG, pattern: "*", extension: "png", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: TIFF, pattern: "*", extension: "tif", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: TIFF_Long, pattern: "*", extension: "tiff", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: BMP, pattern: "*", extension: "bmp", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: WebP, pattern: "*", extension: "webp", colorspace: sRGB Encoded Rec.709 (sRGB)}
+  - !<Rule> {name: OpenEXR, pattern: "*", extension: "exr", colorspace: ACEScg}
+  - !<Rule> {name: HDR, pattern: "*", extension: "hdr", colorspace: Linear Rec.709 (sRGB)}
+  - !<Rule> {name: ColorSpaceNamePathSearch}
+  - !<Rule> {name: Default, colorspace: ACEScg}
+
+shared_views:
+  - !<View> {name: ACES 2.0 - SDR 100 nits (Rec.709), view_transform: ACES 2.0 - SDR 100 nits (Rec.709), display_colorspace: <USE_DISPLAY_NAME>}
+  - !<View> {name: ACES 2.0 - SDR 100 nits (P3 D65), view_transform: ACES 2.0 - SDR 100 nits (P3 D65), display_colorspace: <USE_DISPLAY_NAME>}
+  - !<View> {name: ACES 2.0 - HDR 1000 nits (P3 D65), view_transform: ACES 2.0 - HDR 1000 nits (P3 D65), display_colorspace: <USE_DISPLAY_NAME>}
+  - !<View> {name: ACES 2.0 - HDR 1000 nits (Rec.2020), view_transform: ACES 2.0 - HDR 1000 nits (Rec.2020), display_colorspace: <USE_DISPLAY_NAME>}
+  - !<View> {name: Un-tone-mapped, view_transform: Un-tone-mapped, display_colorspace: <USE_DISPLAY_NAME>}
+
+displays:
+  sRGB - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+    - !<View> {name: Flawed Emulsion, colorspace: Flawed Emulsion sRGB Display}
+    - !<View> {name: Flawed Emulsion - Mineral Fade, colorspace: Flawed Emulsion sRGB Display, looks: Flawed Emulsion - Mineral Fade}
+    - !<View> {name: Flawed Emulsion - Chemical Veil, colorspace: Flawed Emulsion sRGB Display, looks: Flawed Emulsion - Chemical Veil}
+    - !<View> {name: Flawed Emulsion - Spilled, colorspace: Flawed Emulsion sRGB Display, looks: Flawed Emulsion - Spilled}
+    - !<View> {name: Flawed Emulsion 2, colorspace: Flawed Emulsion 2 sRGB Display}
+    - !<View> {name: Bleached, colorspace: Bleached sRGB Display}
+    - !<View> {name: Bleached - Negative Print, colorspace: Bleached sRGB Display, looks: Bleached - Negative Print}
+    - !<View> {name: Bleached - Oxide Residue, colorspace: Bleached sRGB Display, looks: Bleached - Oxide Residue}
+    - !<View> {name: Gentle Touch, colorspace: Gentle Touch sRGB Display}
+    - !<View> {name: Gentle Touch - Negative Print, colorspace: Gentle Touch sRGB Display, looks: Gentle Touch - Negative Print}
+    - !<View> {name: Gentle Touch - Surreal Push, colorspace: Gentle Touch sRGB Display, looks: Gentle Touch - Surreal Push}
+    - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp sRGB Display}
+    - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard sRGB Display}
+    - !<View> {name: JP2499DRT, colorspace: 2499DRT Base sRGB}
+    - !<View> {name: JP2499DRT - Editorial Split, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Editorial Split}
+    - !<View> {name: JP2499DRT - Hard Contrast, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Hard Contrast}
+    - !<View> {name: JP2499DRT - Photochemical, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Photochemical}
+    - !<View> {name: JP2499DRT - Chemical Drift, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Chemical Drift}
+    - !<View> {name: JP2499DRT - Tarnished Print, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Tarnished Print}
+    - !<View> {name: JP2499DRT - Graphite Matte, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Graphite Matte}
+    - !<View> {name: JP2499DRT - Soot, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Soot}
+    - !<View> {name: JP2499DRT - Carbon Plate, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Carbon Plate}
+    - !<View> {name: JP2499DRT - Carbon Black, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Carbon Black}
+    - !<View> {name: JP2499DRT - Blue Carbon Print, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Blue Carbon Print}
+    - !<View> {name: JP2499DRT - Funeral Bronze, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Funeral Bronze}
+    - !<View> {name: JP2499DRT - Phoenix Drift, colorspace: 2499DRT Base sRGB, looks: JP2499DRT - Phoenix Drift}
+  Display P3 - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - SDR 100 nits (P3 D65), Un-tone-mapped]
+    - !<View> {name: Flawed Emulsion, colorspace: Flawed Emulsion Display P3}
+    - !<View> {name: Flawed Emulsion - Mineral Fade, colorspace: Flawed Emulsion Display P3, looks: Flawed Emulsion - Mineral Fade}
+    - !<View> {name: Flawed Emulsion - Chemical Veil, colorspace: Flawed Emulsion Display P3, looks: Flawed Emulsion - Chemical Veil}
+    - !<View> {name: Flawed Emulsion - Spilled, colorspace: Flawed Emulsion Display P3, looks: Flawed Emulsion - Spilled}
+    - !<View> {name: Flawed Emulsion 2, colorspace: Flawed Emulsion 2 Display P3}
+    - !<View> {name: Bleached, colorspace: Bleached Display P3}
+    - !<View> {name: Bleached - Negative Print, colorspace: Bleached Display P3, looks: Bleached - Negative Print}
+    - !<View> {name: Bleached - Oxide Residue, colorspace: Bleached Display P3, looks: Bleached - Oxide Residue}
+    - !<View> {name: Gentle Touch, colorspace: Gentle Touch Display P3}
+    - !<View> {name: Gentle Touch - Negative Print, colorspace: Gentle Touch Display P3, looks: Gentle Touch - Negative Print}
+    - !<View> {name: Gentle Touch - Surreal Push, colorspace: Gentle Touch Display P3, looks: Gentle Touch - Surreal Push}
+    - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp Display P3}
+    - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard Display P3}
+    - !<View> {name: JP2499DRT, colorspace: 2499DRT Base Display P3}
+    - !<View> {name: JP2499DRT - Editorial Split, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Editorial Split}
+    - !<View> {name: JP2499DRT - Hard Contrast, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Hard Contrast}
+    - !<View> {name: JP2499DRT - Photochemical, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Photochemical}
+    - !<View> {name: JP2499DRT - Chemical Drift, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Chemical Drift}
+    - !<View> {name: JP2499DRT - Tarnished Print, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Tarnished Print}
+    - !<View> {name: JP2499DRT - Graphite Matte, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Graphite Matte}
+    - !<View> {name: JP2499DRT - Soot, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Soot}
+    - !<View> {name: JP2499DRT - Carbon Plate, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Carbon Plate}
+    - !<View> {name: JP2499DRT - Carbon Black, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Carbon Black}
+    - !<View> {name: JP2499DRT - Blue Carbon Print, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Blue Carbon Print}
+    - !<View> {name: JP2499DRT - Funeral Bronze, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Funeral Bronze}
+    - !<View> {name: JP2499DRT - Phoenix Drift, colorspace: 2499DRT Base Display P3, looks: JP2499DRT - Phoenix Drift}
+  Display P3 HDR - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+  P3-D65 - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - SDR 100 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+  Rec.1886 Rec.709 - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+    - !<View> {name: Flawed Emulsion, colorspace: Flawed Emulsion Rec.1886}
+    - !<View> {name: Flawed Emulsion - Mineral Fade, colorspace: Flawed Emulsion Rec.1886, looks: Flawed Emulsion - Mineral Fade}
+    - !<View> {name: Flawed Emulsion - Chemical Veil, colorspace: Flawed Emulsion Rec.1886, looks: Flawed Emulsion - Chemical Veil}
+    - !<View> {name: Flawed Emulsion - Spilled, colorspace: Flawed Emulsion Rec.1886, looks: Flawed Emulsion - Spilled}
+    - !<View> {name: Flawed Emulsion 2, colorspace: Flawed Emulsion 2 Rec.1886}
+    - !<View> {name: Bleached, colorspace: Bleached Rec.1886}
+    - !<View> {name: Bleached - Negative Print, colorspace: Bleached Rec.1886, looks: Bleached - Negative Print}
+    - !<View> {name: Bleached - Oxide Residue, colorspace: Bleached Rec.1886, looks: Bleached - Oxide Residue}
+    - !<View> {name: Gentle Touch, colorspace: Gentle Touch Rec.1886}
+    - !<View> {name: Gentle Touch - Negative Print, colorspace: Gentle Touch Rec.1886, looks: Gentle Touch - Negative Print}
+    - !<View> {name: Gentle Touch - Surreal Push, colorspace: Gentle Touch Rec.1886, looks: Gentle Touch - Surreal Push}
+    - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp Rec.1886}
+    - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard Rec.1886}
+    - !<View> {name: JP2499DRT, colorspace: 2499DRT Base Rec.1886}
+    - !<View> {name: JP2499DRT - Editorial Split, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Editorial Split}
+    - !<View> {name: JP2499DRT - Hard Contrast, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Hard Contrast}
+    - !<View> {name: JP2499DRT - Photochemical, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Photochemical}
+    - !<View> {name: JP2499DRT - Chemical Drift, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Chemical Drift}
+    - !<View> {name: JP2499DRT - Tarnished Print, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Tarnished Print}
+    - !<View> {name: JP2499DRT - Graphite Matte, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Graphite Matte}
+    - !<View> {name: JP2499DRT - Soot, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Soot}
+    - !<View> {name: JP2499DRT - Carbon Plate, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Carbon Plate}
+    - !<View> {name: JP2499DRT - Carbon Black, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Carbon Black}
+    - !<View> {name: JP2499DRT - Blue Carbon Print, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Blue Carbon Print}
+    - !<View> {name: JP2499DRT - Funeral Bronze, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Funeral Bronze}
+    - !<View> {name: JP2499DRT - Phoenix Drift, colorspace: 2499DRT Base Rec.1886, looks: JP2499DRT - Phoenix Drift}
+  Rec.2100-PQ - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - HDR 1000 nits (Rec.2020), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+  ST2084-P3-D65 - Display:
+    - !<View> {name: Raw, colorspace: Raw}
+    - !<Views> [ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - SDR 100 nits (Rec.709), Un-tone-mapped]
+
+active_displays: [sRGB - Display, Display P3 - Display, Display P3 HDR - Display, P3-D65 - Display, Rec.1886 Rec.709 - Display, Rec.2100-PQ - Display, ST2084-P3-D65 - Display]
+active_views: [ACES 2.0 - SDR 100 nits (Rec.709), ACES 2.0 - SDR 100 nits (P3 D65), ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - HDR 1000 nits (Rec.2020), Un-tone-mapped, Raw]
+inactive_colorspaces: [CIE XYZ-D65 - Display-referred, CIE XYZ-D65 - Scene-referred]
+
+looks:
+  - !<Look>
+    name: ACES 1.3 Reference Gamut Compression
+    process_space: ACES2065-1
+    description: |
+      LMT (applied in ACES2065-1) to compress scene-referred values from common cameras into the AP1 gamut
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Look.Academy.ReferenceGamutCompress.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvLook.Academy.ReferenceGamutCompress.a2.v1
+    transform: !<BuiltinTransform> {style: ACES-LMT - ACES 1.3 Reference Gamut Compression}
+
+  # Authored creative operations are deliberately performed before the OpenDRT
+  # display colorspaces. Linear CDL work uses ACEScg; log operations use ACEScct.
+  - !<Look>
+    name: Bleached - Negative Print
+    process_space: ACEScg
+    description: Negative-print CDL stack in ACEScg before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<CDLTransform> {slope: [1.28, 1.28, 1.28], offset: [0, 0, 0], power: [1.18, 1.18, 1.18], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0.003676, 0, 0.0055], power: [1, 1, 1], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0, 0, 0], power: [1.14, 1.08, 1.16], sat: 1}
+        - !<CDLTransform> {slope: [0.92, 0.92, 0.92], offset: [0, 0, 0], power: [0.94, 0.94, 0.94], sat: 1}
+
+  - !<Look>
+    name: Bleached - Oxide Residue
+    process_space: ACEScg
+    description: Oxide-residue CDL stack in ACEScg before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<CDLTransform> {slope: [0.80, 0.96, 0.76], offset: [0, 0, 0], power: [1.06, 0.98, 1.32], sat: 1}
+        - !<CDLTransform> {slope: [1.16, 1.16, 1.16], offset: [0, 0, 0], power: [1, 1, 1], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0, 0, 0], power: [1.10, 1.34, 1], sat: 1.12}
+        - !<CDLTransform> {slope: [1.06, 0.90, 1.36], offset: [0, 0, 0], power: [1.10, 1.06, 1], sat: 1}
+        - !<CDLTransform> {slope: [1.54, 1.54, 1.54], offset: [0, 0, 0], power: [0.92, 0.92, 0.92], sat: 1}
+
+  - !<Look>
+    name: Gentle Touch - Negative Print
+    process_space: ACEScg
+    description: Negative-print CDL stack in ACEScg before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<CDLTransform> {slope: [1.28, 1.28, 1.28], offset: [0, 0, 0], power: [1.18, 1.18, 1.18], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0.003676, 0, 0.0055], power: [1, 1, 1], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0, 0, 0], power: [1.14, 1.08, 1.16], sat: 1}
+        - !<CDLTransform> {slope: [0.92, 0.92, 0.92], offset: [0, 0, 0], power: [0.94, 0.94, 0.94], sat: 1}
+
+  - !<Look>
+    name: Gentle Touch - Surreal Push
+    process_space: ACEScg
+    description: Surreal-push CDL stack in ACEScg before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<CDLTransform> {slope: [1.12, 1.08, 1.10], offset: [0, 0, 0], power: [1.10, 1.106, 1.08], sat: 1}
+        - !<CDLTransform> {slope: [1.16, 1.16, 1.16], offset: [0, 0, 0], power: [1.04, 1.04, 1.04], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0, 0, 0], power: [1.08, 1.12, 1.12], sat: 1.12}
+        - !<CDLTransform> {slope: [0.92, 0.88, 1.32], offset: [0, 0, 0], power: [1.10, 1.06, 1], sat: 1}
+
+  - !<Look>
+    name: Flawed Emulsion - Mineral Fade
+    process_space: ACEScct
+    description: Mineral-fade log grading in ACEScct before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1.000, 0.999, 1.003], master: 1.030}, saturation: 1.015}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [0.993, 1.009, 1.006], master: 0.985, start: 0.28, width: 0.48}, highlights: {rgb: [1.012, 1.005, 0.992], master: 0.982, start: 0.28, pivot: 0.84}, whites: {rgb: [1.018, 1.008, 0.990], master: 0.990, start: 0.30, width: 0.44}, s_contrast: 1.025}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.155, 0.46, 0.455, 0.74, 0.760, 1, 0.998]}, green: {control_points: [0, 0, 0.16, 0.168, 0.46, 0.472, 0.74, 0.751, 1, 0.999]}, blue: {control_points: [0, 0, 0.16, 0.166, 0.46, 0.474, 0.74, 0.746, 1, 0.996]}}
+
+  - !<Look>
+    name: Flawed Emulsion - Chemical Veil
+    process_space: ACEScct
+    description: Chemical-veil log grading and CDL in ACEScct before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1.004, 0.998, 1.002], master: 1.070}, saturation: 1.015}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1.002, 0.994, 1.008], master: 0.925, start: 0.28, width: 0.56}, highlights: {rgb: [1.010, 1.000, 0.994], master: 0.965, start: 0.25, pivot: 0.86}, whites: {rgb: [1.006, 1.001, 0.996], master: 0.978, start: 0.33, width: 0.52}, s_contrast: 1.050}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.144, 0.48, 0.470, 0.74, 0.752, 1, 0.994]}, green: {control_points: [0, 0, 0.16, 0.142, 0.48, 0.466, 0.74, 0.736, 1, 0.988]}, blue: {control_points: [0, 0, 0.16, 0.154, 0.48, 0.480, 0.74, 0.730, 1, 0.986]}}
+        - !<CDLTransform> {slope: [1.008, 0.998, 1.002], offset: [0.0003, 0.0001, 0.0002], power: [1.003, 1.000, 0.998], sat: 1.015}
+
+  - !<Look>
+    name: Flawed Emulsion - Spilled
+    process_space: ACEScg
+    description: Linear-density CDL in ACEScg, followed by log CDLs in ACEScct, before the OpenDRT LUT.
+    transform: !<GroupTransform>
+      children:
+        - !<CDLTransform> {slope: [1.66, 1.66, 1.66], offset: [0, 0, 0], power: [1.16, 1.16, 1.16], sat: 1}
+        - !<ColorSpaceTransform> {src: ACEScg, dst: ACEScct}
+        - !<CDLTransform> {slope: [1.06, 0.96, 1.14], offset: [0, 0, 0], power: [1.08, 1.02, 1.26], sat: 1}
+        - !<CDLTransform> {slope: [1, 1, 1], offset: [0, 0, 0], power: [1.12, 1.08, 1.12], sat: 1.12}
+        - !<ColorSpaceTransform> {src: ACEScct, dst: ACEScg}
+
+  # JP2499DRT authored looks run in ACEScct before the final 2499 display transform.
+  - !<Look>
+    name: JP2499DRT - Editorial Split
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.06}, saturation: 0.92}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.006, start: 0.33, width: 0.44}, highlights: {rgb: [1, 1, 1], master: 0.992, start: 0.27, pivot: 0.91}, whites: {rgb: [1, 1, 1], master: 1.000, start: 0.33, width: 0.44}, s_contrast: 1.01}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.28, 0.275, 1, 1]}, green: {control_points: [0, 0, 0.28, 0.281, 1, 1]}, blue: {control_points: [0, 0, 0.28, 0.285, 1, 1]}}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.78, 0.784, 1, 1]}, blue: {control_points: [0, 0, 0.78, 0.776, 1, 1]}}
+  - !<Look>
+    name: JP2499DRT - Hard Contrast
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.18}, saturation: 0.76}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.045, start: 0.32, width: 0.40}, highlights: {rgb: [1, 1, 1], master: 0.986, start: 0.27, pivot: 0.90}, whites: {rgb: [1, 1, 1], master: 0.992, start: 0.33, width: 0.42}, s_contrast: 1.04}
+        - !<GradingRGBCurveTransform> {style: log, master: {control_points: [0, 0, 0.12, 0.075, 0.42, 0.375, 0.82, 0.835, 1, 1]}}
+  - !<Look>
+    name: JP2499DRT - Photochemical
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.08}, saturation: 0.86}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 0.972, start: 0.34, width: 0.52}, highlights: {rgb: [1, 1, 1], master: 0.962, start: 0.27, pivot: 0.87}, whites: {rgb: [1, 1, 1], master: 0.982, start: 0.34, width: 0.52}, s_contrast: 1.00}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.20, 0.193, 0.72, 0.748, 1, 0.995]}, green: {control_points: [0, 0, 0.20, 0.202, 0.72, 0.718, 1, 0.997]}, blue: {control_points: [0, 0, 0.20, 0.212, 0.72, 0.688, 1, 1]}}
+        - !<CDLTransform> {slope: [1.010, 1.000, 0.988], offset: [0.0015, 0.0005, 0.0025], power: [0.986, 1.000, 1.020], sat: 0.94}
+  - !<Look>
+    name: JP2499DRT - Chemical Drift
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.00}, saturation: 0.78}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 0.945, start: 0.33, width: 0.54}, highlights: {rgb: [1, 1, 1], master: 0.952, start: 0.25, pivot: 0.86}, whites: {rgb: [1, 1, 1], master: 0.970, start: 0.33, width: 0.54}, s_contrast: 0.98}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.182, 0.68, 0.690, 1, 0.986]}, green: {control_points: [0, 0, 0.16, 0.176, 0.68, 0.708, 1, 0.992]}, blue: {control_points: [0, 0, 0.16, 0.158, 0.68, 0.732, 1, 1]}}
+        - !<CDLTransform> {slope: [1.014, 1.000, 0.978], offset: [0.0030, 0.0020, 0.0040], power: [1.028, 0.996, 0.970], sat: 0.90}
+  - !<Look>
+    name: JP2499DRT - Tarnished Print
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1.02, 1.00, 0.98], master: 1.18}, saturation: 0.48}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.044, start: 0.31, width: 0.41}, highlights: {rgb: [1, 1, 1], master: 0.932, start: 0.24, pivot: 0.86}, whites: {rgb: [1, 1, 1], master: 0.966, start: 0.32, width: 0.46}, s_contrast: 1.03}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.150, 0.42, 0.404, 0.68, 0.692, 1, 0.990]}, green: {control_points: [0, 0, 0.16, 0.158, 0.42, 0.418, 0.68, 0.674, 1, 0.992]}, blue: {control_points: [0, 0, 0.16, 0.168, 0.42, 0.410, 0.68, 0.648, 1, 0.984]}}
+        - !<CDLTransform> {slope: [1.004, 0.998, 0.982], offset: [0.0010, 0.0006, 0.0014], power: [1.020, 1.018, 1.030], sat: 0.82}
+  - !<Look>
+    name: JP2499DRT - Graphite Matte
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 0.99}, saturation: 0.66}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 0.920, start: 0.33, width: 0.50}, highlights: {rgb: [1, 1, 1], master: 0.972, start: 0.27, pivot: 0.89}, whites: {rgb: [1, 1, 1], master: 0.986, start: 0.33, width: 0.50}, s_contrast: 0.99}
+        - !<GradingRGBCurveTransform> {style: log, master: {control_points: [0, 0, 0.40, 0.390, 0.78, 0.784, 1, 1]}}
+        - !<CDLTransform> {slope: [1.000, 1.000, 1.000], offset: [0.0025, 0.0025, 0.0025], power: [1.015, 1.015, 1.015], sat: 0.93}
+  - !<Look>
+    name: JP2499DRT - Soot
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.13}, saturation: 0.10}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.034, start: 0.31, width: 0.42}, highlights: {rgb: [1, 1, 1], master: 0.978, start: 0.28, pivot: 0.90}, whites: {rgb: [1, 1, 1], master: 0.992, start: 0.34, width: 0.44}, s_contrast: 1.01}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.18, 0.174, 0.52, 0.520, 0.80, 0.808, 1, 0.998]}, green: {control_points: [0, 0, 0.18, 0.180, 0.52, 0.516, 0.80, 0.798, 1, 0.996]}, blue: {control_points: [0, 0, 0.18, 0.184, 0.52, 0.508, 0.80, 0.784, 1, 0.990]}}
+        - !<CDLTransform> {slope: [1.002, 1.000, 0.992], offset: [0.0002, 0.0002, 0.0004], power: [1.012, 1.014, 1.020], sat: 0.70}
+  - !<Look>
+    name: JP2499DRT - Carbon Plate
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.10}, saturation: 0.82}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.010, start: 0.33, width: 0.43}, highlights: {rgb: [1, 1, 1], master: 0.988, start: 0.27, pivot: 0.90}, whites: {rgb: [1, 1, 1], master: 0.995, start: 0.33, width: 0.43}, s_contrast: 1.02}
+        - !<GradingRGBCurveTransform> {style: log, master: {control_points: [0, 0, 0.45, 0.395, 1, 1]}}
+  - !<Look>
+    name: JP2499DRT - Carbon Black
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.13}, saturation: 0.58}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.030, start: 0.32, width: 0.40}, highlights: {rgb: [1, 1, 1], master: 0.985, start: 0.27, pivot: 0.90}, whites: {rgb: [1, 1, 1], master: 0.992, start: 0.32, width: 0.40}, s_contrast: 1.03}
+        - !<GradingRGBCurveTransform> {style: log, master: {control_points: [0, 0, 0.10, 0.055, 0.22, 0.185, 1, 1]}}
+  - !<Look>
+    name: JP2499DRT - Blue Carbon Print
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [0.99, 1.00, 1.01], master: 1.08}, saturation: 0.54}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.028, start: 0.31, width: 0.43}, highlights: {rgb: [1, 1, 1], master: 0.970, start: 0.26, pivot: 0.88}, whites: {rgb: [1, 1, 1], master: 0.988, start: 0.34, width: 0.45}, s_contrast: 1.02}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.150, 0.42, 0.408, 0.74, 0.738, 1, 0.998]}, green: {control_points: [0, 0, 0.16, 0.158, 0.42, 0.416, 0.74, 0.740, 1, 0.999]}, blue: {control_points: [0, 0, 0.16, 0.172, 0.42, 0.430, 0.74, 0.742, 1, 0.999]}}
+  - !<Look>
+    name: JP2499DRT - Funeral Bronze
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [0.99, 1.00, 1.015], master: 1.10}, saturation: 0.46}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 1.018, start: 0.32, width: 0.44}, highlights: {rgb: [1, 1, 1], master: 0.986, start: 0.27, pivot: 0.90}, whites: {rgb: [1, 1, 1], master: 0.996, start: 0.34, width: 0.46}, s_contrast: 1.01}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.18, 0.174, 0.48, 0.480, 0.74, 0.746, 1, 0.998]}, green: {control_points: [0, 0, 0.18, 0.180, 0.48, 0.484, 0.74, 0.742, 1, 0.996]}, blue: {control_points: [0, 0, 0.18, 0.184, 0.48, 0.476, 0.74, 0.734, 1, 0.992]}}
+        - !<CDLTransform> {slope: [1.003, 0.999, 0.991], offset: [0.0000, 0.0002, 0.0006], power: [1.012, 1.006, 1.016], sat: 0.86}
+  - !<Look>
+    name: JP2499DRT - Phoenix Drift
+    process_space: ACEScct
+    transform: !<GroupTransform>
+      children:
+        - !<GradingPrimaryTransform> {style: log, contrast: {rgb: [1, 1, 1], master: 1.03}, saturation: 0.88}
+        - !<GradingToneTransform> {style: log, blacks: {rgb: [1, 1, 1], master: 0.948, start: 0.34, width: 0.54}, highlights: {rgb: [1, 1, 1], master: 0.958, start: 0.25, pivot: 0.86}, whites: {rgb: [1, 1, 1], master: 0.974, start: 0.34, width: 0.54}, s_contrast: 0.99}
+        - !<GradingRGBCurveTransform> {style: log, red: {control_points: [0, 0, 0.16, 0.170, 0.70, 0.724, 1, 1]}, green: {control_points: [0, 0, 0.16, 0.168, 0.70, 0.706, 1, 0.992]}, blue: {control_points: [0, 0, 0.16, 0.150, 0.70, 0.742, 1, 0.984]}}
+        - !<CDLTransform> {slope: [1.026, 1.006, 0.964], offset: [0.0040, 0.0020, 0.0060], power: [1.018, 0.996, 0.956], sat: 0.96}
+
+
+default_view_transform: Un-tone-mapped
+
+view_transforms:
+  - !<ViewTransform>
+    name: Un-tone-mapped
+    from_scene_reference: !<BuiltinTransform> {style: UTILITY - ACES-AP0_to_CIE-XYZ-D65_BFD}
+
+  - !<ViewTransform>
+    name: ACES 2.0 - SDR 100 nits (Rec.709)
+    description: |
+      Component of ACES 2 Output Transforms for 100 nit SDR Rec709
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_Rec709-D65_BT1886.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_Rec709-D65_BT1886.a2.v1
+    from_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-100nit-REC709_2.0}
+
+  - !<ViewTransform>
+    name: ACES 2.0 - SDR 100 nits (P3 D65)
+    description: |
+      Component of ACES 2 Output Transforms for 100 nit SDR P3-D65
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+    from_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - SDR-100nit-P3-D65_2.0}
+
+  - !<ViewTransform>
+    name: ACES 2.0 - HDR 1000 nits (P3 D65)
+    description: |
+      Component of ACES 2 Output Transforms for 1000 nit HDR P3-D65
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_1000nit_in_P3-D65_ST2084.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_1000nit_in_P3-D65_ST2084.a2.v1
+    from_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - HDR-1000nit-P3-D65_2.0}
+
+  - !<ViewTransform>
+    name: ACES 2.0 - HDR 1000 nits (Rec.2020)
+    description: |
+      Component of ACES 2 Output Transforms for 1000 nit HDR Rec2020
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+    from_scene_reference: !<BuiltinTransform> {style: ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - HDR-1000nit-REC2020_2.0}
+
+display_colorspaces:
+  - !<ColorSpace>
+    name: CIE XYZ-D65 - Display-referred
+    aliases: [cie_xyz_d65_display, lin_ciexyzd65_display]
+    family: ""
+    equalitygroup: ""
+    bitdepth: 32f
+    description: The "CIE XYZ (D65)" display connection colorspace.
+    isdata: false
+    encoding: display-linear
+    allocation: uniform
+
+  - !<ColorSpace>
+    name: sRGB - Display
+    aliases: [srgb_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to sRGB (piecewise EOTF)
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_Rec709-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_Rec709-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_100nit_in_Rec709-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_100nit_in_Rec709-D65_sRGB-Piecewise.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: sdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_sRGB}
+
+  - !<ColorSpace>
+    name: Display P3 - Display
+    aliases: [displayp3_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to Apple Display P3
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: sdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_DisplayP3}
+
+  - !<ColorSpace>
+    name: Display P3 HDR - Display
+    aliases: [displayp3_hdr_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to Apple Display P3 (HDR)
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_1000nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_1000nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_1000nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_1000nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_100nit_in_P3-D65_sRGB-Piecewise.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: hdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_DisplayP3-HDR}
+
+  - !<ColorSpace>
+    name: P3-D65 - Display
+    aliases: [p3d65_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to Gamma 2.6, P3-D65
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_48nit_in_P3-D65_Gamma2pt6.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_48nit_in_P3-D65_Gamma2pt6.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: sdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D65}
+
+  - !<ColorSpace>
+    name: Rec.1886 Rec.709 - Display
+    aliases: [rec1886_rec709_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to Rec.1886/Rec.709 (HD video)
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_Rec709-D65_BT1886.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_Rec709-D65_BT1886.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_100nit_in_Rec709-D65_BT1886.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_100nit_in_Rec709-D65_BT1886.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: sdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.709}
+
+  - !<ColorSpace>
+    name: Rec.2100-PQ - Display
+    aliases: [rec2100_pq_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to Rec.2100-PQ
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D65_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D65_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D65_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D65_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D65_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D65_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D65_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D60_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D60_500nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D60_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D60_1000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D60_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D60_2000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec2100-D60_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec2100-D60_4000nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_100nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_100nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_Rec2100-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_Rec2100-D65_ST2084.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: hdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_REC.2100-PQ}
+
+  - !<ColorSpace>
+    name: ST2084-P3-D65 - Display
+    aliases: [st2084_p3d65_display]
+    family: Display
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert CIE XYZ (D65 white) to ST-2084 (PQ), P3-D65 primaries
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_108nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_108nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_500nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_500nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_1000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_1000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_2000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_2000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D65_4000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D65_4000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_108nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_108nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_500nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_500nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_1000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_1000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_2000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_2000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.P3-D60_4000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.P3-D60_4000nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D65_100nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D65_100nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:Output.Academy.Rec709-D60_100nit_in_P3-D65_ST2084.a2.v1
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:InvOutput.Academy.Rec709-D60_100nit_in_P3-D65_ST2084.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: hdr-video
+    allocation: uniform
+    from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_ST2084-P3-D65}
+
+colorspaces:
+  - !<ColorSpace>
+    name: ACES2065-1
+    aliases: [aces2065_1, aces, ACES - ACES2065-1, lin_ap0, lin_ap0_scene]
+    family: ACES
+    equalitygroup: ""
+    bitdepth: 32f
+    description: The "Academy Color Encoding System" reference colorspace.
+    isdata: false
+    categories: [file-io, texture]
+    encoding: scene-linear
+    allocation: uniform
+
+  - !<ColorSpace>
+    name: ACEScc
+    aliases: [ACES - ACEScc, acescc_ap1]
+    family: ACES
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACEScc to ACES2065-1
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACEScc_to_ACES.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACES_to_ACEScc.a2.v1
+    isdata: false
+    categories: [file-io]
+    encoding: log
+    allocation: uniform
+    to_scene_reference: !<BuiltinTransform> {style: ACEScc_to_ACES2065-1}
+
+  - !<ColorSpace>
+    name: ACEScct
+    aliases: [ACES - ACEScct, acescct_ap1]
+    family: ACES
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACEScct to ACES2065-1
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACEScct_to_ACES.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACES_to_ACEScct.a2.v1
+    isdata: false
+    categories: [file-io, working-space]
+    encoding: log
+    allocation: uniform
+    to_scene_reference: !<BuiltinTransform> {style: ACEScct_to_ACES2065-1}
+
+  - !<ColorSpace>
+    name: ACEScg
+    aliases: [ACES - ACEScg, lin_ap1, lin_ap1_scene, linear]
+    family: ACES
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACEScg to ACES2065-1
+
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACEScg_to_ACES.a2.v1
+
+      AMF Components
+      --------------
+      ACEStransformID: urn:ampas:aces:transformId:v2.0:CSC.Academy.ACES_to_ACEScg.a2.v1
+    isdata: false
+    categories: [file-io, working-space, texture]
+    encoding: scene-linear
+    allocation: uniform
+    to_scene_reference: !<BuiltinTransform> {style: ACEScg_to_ACES2065-1}
+
+  - !<ColorSpace>
+    name: sRGB Encoded Rec.709 (sRGB)
+    aliases: [srgb_encoded_rec709_srgb, srgb_texture, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, sRGB - Texture, srgb_tx, sRGB]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to sRGB
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_sRGB-Encoded-Rec709:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to sRGB Encoded Rec.709 (sRGB)
+      children:
+        - !<MatrixTransform> {matrix: [2.52168618674388, -1.13413098823972, -0.387555198504164, 0, -0.276479914229922, 1.37271908766826, -0.096239173438334, 0, -0.0153780649660342, -0.152975335867399, 1.16835340083343, 0, 0, 0, 0, 1]}
+        - !<ExponentWithLinearTransform> {gamma: 2.4, offset: 0.055, direction: inverse}
+
+  - !<ColorSpace>
+    name: Gamma 1.8 Encoded Rec.709
+    aliases: [g18_encoded_rec709, g18_rec709, Utility - Gamma 1.8 - Rec.709 - Texture, Gamma 1.8 Rec.709 - Texture, g18_rec709_tx, g18_rec709_scene]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to 1.8 gamma-corrected Rec.709 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Gamma1.8_Encoded_Rec709:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Gamma 1.8 Encoded Rec.709
+      children:
+        - !<MatrixTransform> {matrix: [2.52168618674388, -1.13413098823972, -0.387555198504164, 0, -0.276479914229922, 1.37271908766826, -0.096239173438334, 0, -0.0153780649660342, -0.152975335867399, 1.16835340083343, 0, 0, 0, 0, 1]}
+        - !<ExponentTransform> {value: 1.8, style: pass_thru, direction: inverse}
+
+  - !<ColorSpace>
+    name: Gamma 2.2 Encoded Rec.709
+    aliases: [g22_encoded_rec709, g22_rec709, Utility - Gamma 2.2 - Rec.709 - Texture, Gamma 2.2 Rec.709 - Texture, g22_rec709_tx, g22_rec709_scene]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to 2.2 gamma-corrected Rec.709 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Gamma2.2_Encoded_Rec709:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Gamma 2.2 Encoded Rec.709
+      children:
+        - !<MatrixTransform> {matrix: [2.52168618674388, -1.13413098823972, -0.387555198504164, 0, -0.276479914229922, 1.37271908766826, -0.096239173438334, 0, -0.0153780649660342, -0.152975335867399, 1.16835340083343, 0, 0, 0, 0, 1]}
+        - !<ExponentTransform> {value: 2.2, style: pass_thru, direction: inverse}
+
+  - !<ColorSpace>
+    name: Gamma 2.4 Encoded Rec.709
+    aliases: [g24_encoded_rec709, g24_rec709, rec709_display, Utility - Rec.709 - Display, Gamma 2.4 Rec.709 - Texture, g24_rec709_tx]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to 2.4 gamma-corrected Rec.709 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Gamma2.4_Encoded_Rec709:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Gamma 2.4 Encoded Rec.709
+      children:
+        - !<MatrixTransform> {matrix: [2.52168618674388, -1.13413098823972, -0.387555198504164, 0, -0.276479914229922, 1.37271908766826, -0.096239173438334, 0, -0.0153780649660342, -0.152975335867399, 1.16835340083343, 0, 0, 0, 0, 1]}
+        - !<ExponentTransform> {value: 2.4, style: pass_thru, direction: inverse}
+
+  - !<ColorSpace>
+    name: sRGB Encoded P3-D65
+    aliases: [srgb_encoded_p3d65, srgb_p3d65, srgb_displayp3, srgb_p3d65_scene, sRGB Encoded P3-D65 - Texture, srgb_encoded_p3d65_tx]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to sRGB Encoded P3-D65 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_sRGB_Encoded_P3-D65:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to sRGB Encoded P3-D65
+      children:
+        - !<MatrixTransform> {matrix: [2.02490528596679, -0.689069761034766, -0.335835524932019, 0, -0.183597032256178, 1.28950620775902, -0.105909175502841, 0, 0.00905856112234766, -0.0592796840575522, 1.0502211229352, 0, 0, 0, 0, 1]}
+        - !<ExponentWithLinearTransform> {gamma: 2.4, offset: 0.055, direction: inverse}
+
+  - !<ColorSpace>
+    name: Gamma 2.2 Encoded AdobeRGB
+    aliases: [g22_encoded_adobergb, adobergb, g22_adobergb_scene]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to 2.2 gamma-corrected AdobeRGB primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Gamma2.2_Encoded_AdobeRGB:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Gamma 2.2 Encoded AdobeRGB
+      children:
+        - !<MatrixTransform> {matrix: [1.72456031681181, -0.419993594161504, -0.304566722650304, 0, -0.276479914229922, 1.37271908766826, -0.0962391734383339, 0, -0.0261255258256649, -0.0901747806551909, 1.11630030648086, 0, 0, 0, 0, 1]}
+        - !<ExponentTransform> {value: 2.19921875, style: pass_thru, direction: inverse}
+
+  - !<ColorSpace>
+    name: sRGB Encoded AP1
+    aliases: [srgb_encoded_ap1, srgb_ap1, srgb_ap1_scene, sRGB Encoded AP1 - Texture, srgb_encoded_ap1_tx]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to sRGB Encoded AP1 primaries, ACES ~=D60 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_sRGB_Encoded_AP1:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to sRGB Encoded AP1
+      children:
+        - !<MatrixTransform> {matrix: [1.45143931614567, -0.23651074689374, -0.214928569251925, 0, -0.0765537733960206, 1.17622969983357, -0.0996759264375522, 0, 0.00831614842569772, -0.00603244979102102, 0.997716301365323, 0, 0, 0, 0, 1]}
+        - !<ExponentWithLinearTransform> {gamma: 2.4, offset: 0.055, direction: inverse}
+
+  - !<ColorSpace>
+    name: Gamma 2.2 Encoded AP1
+    aliases: [g22_encoded_ap1, g22_ap1, Gamma 2.2 AP1 - Texture, g22_ap1_tx, g22_ap1_scene]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to 2.2 gamma-corrected AP1 primaries, ACES ~=D60 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Gamma2.2_Encoded_AP1:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Gamma 2.2 Encoded AP1
+      children:
+        - !<MatrixTransform> {matrix: [1.45143931614567, -0.23651074689374, -0.214928569251925, 0, -0.0765537733960206, 1.17622969983357, -0.0996759264375522, 0, 0.00831614842569772, -0.00603244979102102, 0.997716301365323, 0, 0, 0, 0, 1]}
+        - !<ExponentTransform> {value: 2.2, style: pass_thru, direction: inverse}
+
+  - !<ColorSpace>
+    name: CIE XYZ-D65 - Scene-referred
+    aliases: [cie_xyz_d65_scene, lin_ciexyzd65_scene]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to CIE XYZ, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_CIE_XYZ-D65-Scene-referred:1.0
+    isdata: false
+    categories: [file-io]
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to CIE XYZ-D65
+      children:
+        - !<MatrixTransform> {matrix: [0.938279849239345, -0.00445144581227847, 0.0166275235564231, 0, 0.337368890823117, 0.729521566676754, -0.066890457499083, 0, 0.00117395084939056, -0.00371070640198378, 1.09159450636463, 0, 0, 0, 0, 1]}
+
+  - !<ColorSpace>
+    name: Linear AdobeRGB
+    aliases: [lin_adobergb, lin_adobergb_scene, Utility - Linear - Adobe RGB]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to linear Adobe RGB (1998) primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Linear_AdobeRGB:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Linear Adobe RGB (1998)
+      children:
+        - !<MatrixTransform> {matrix: [1.72456031681181, -0.419993594161504, -0.304566722650304, 0, -0.276479914229922, 1.37271908766826, -0.0962391734383339, 0, -0.0261255258256649, -0.0901747806551909, 1.11630030648086, 0, 0, 0, 0, 1]}
+
+  - !<ColorSpace>
+    name: Linear P3-D65
+    aliases: [lin_p3d65, lin_displayp3, lin_p3d65_scene, Utility - Linear - P3-D65, Linear Display P3]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to linear P3 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Linear_P3-D65:1.0
+    isdata: false
+    categories: [file-io, working-space, texture]
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Linear P3-D65
+      children:
+        - !<MatrixTransform> {matrix: [2.02490528596679, -0.689069761034766, -0.335835524932019, 0, -0.183597032256178, 1.28950620775902, -0.105909175502841, 0, 0.00905856112234766, -0.0592796840575522, 1.0502211229352, 0, 0, 0, 0, 1]}
+
+  - !<ColorSpace>
+    name: Linear Rec.2020
+    aliases: [lin_rec2020, lin_rec2020_scene, Utility - Linear - Rec.2020]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to linear Rec.2020 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Linear_Rec2020:1.0
+    isdata: false
+    categories: [file-io, texture]
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Linear Rec.2020
+      children:
+        - !<MatrixTransform> {matrix: [1.49040952054172, -0.26617091926613, -0.224238601275593, 0, -0.0801674998722558, 1.18216712109757, -0.10199962122531, 0, 0.00322763119162216, -0.0347764757450576, 1.03154884455344, 0, 0, 0, 0, 1]}
+
+  - !<ColorSpace>
+    name: Linear Rec.709 (sRGB)
+    aliases: [lin_rec709_srgb, lin_rec709, lin_rec709_scene, lin_srgb, Utility - Linear - sRGB, Utility - Linear - Rec.709, Linear Rec.709]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: |
+      Convert ACES2065-1 to linear Rec.709 primaries, D65 white point
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:AP0_to_Linear_Rec709:1.0
+    isdata: false
+    categories: [file-io, working-space, texture]
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      name: AP0 to Linear Rec.709 (sRGB)
+      children:
+        - !<MatrixTransform> {matrix: [2.52168618674388, -1.13413098823972, -0.387555198504164, 0, -0.276479914229922, 1.37271908766826, -0.096239173438334, 0, -0.0153780649660342, -0.152975335867399, 1.16835340083343, 0, 0, 0, 0, 1]}
+
+  # OpenDRT LUT input colorspaces. These bridge ACES2065-1 to FilmLight's
+  # E-Gamut2 T-LogE only at the final display-rendering stage.
+  - !<ColorSpace>
+    name: Linear FilmLight E-Gamut 2
+    aliases: [Linear E-Gamut 2 I-D65, "FilmLight: Linear : E-Gamut 2"]
+    family: FilmLight
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Linear FilmLight E-Gamut2, D65, bridged to ACES2065-1.
+    isdata: false
+    encoding: scene-linear
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<BuiltinTransform> {style: UTILITY - ACES-AP0_to_CIE-XYZ-D65_BFD}
+        - !<MatrixTransform> {matrix: [1.4277603, -0.2370341, -0.1101784, 0, -0.4611742, 1.2944288, 0.1321302, 0, 0.1054776, 0.0641142, 0.7672997, 0, 0, 0, 0, 1]}
+
+  - !<ColorSpace>
+    name: T-LogeE - E-Gamut 2
+    aliases: [Filmlight - E-Gamut2 - T-LogE]
+    family: FilmLight
+    equalitygroup: ""
+    bitdepth: 32f
+    description: FilmLight E-Gamut2 T-LogE, used as the OpenDRT LUT input.
+    isdata: false
+    encoding: log
+    allocation: uniform
+    to_scene_reference: !<GroupTransform>
+      children:
+        - !<FileTransform> {src: oetf_filmlight_tloge_to_linear.spi1d, interpolation: linear}
+        - !<ColorSpaceTransform> {src: Linear FilmLight E-Gamut 2, dst: ACES2065-1}
+
+  - !<ColorSpace>
+    name: OpenDRT Standard sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Standard, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Standard__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: OpenDRT Standard Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Standard, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Standard__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: OpenDRT Standard Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Standard, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Standard__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Bleached sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Bleached, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Bleached__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Bleached Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Bleached, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Bleached__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Bleached Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Bleached, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_Bleached__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Gentle Touch sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Gentle Touch, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_GentleTouch__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Gentle Touch Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Gentle Touch, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_GentleTouch__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Gentle Touch Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Gentle Touch, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_GentleTouch__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Flawed Emulsion sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Flawed Emulsion Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Flawed Emulsion Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Flawed Emulsion 2 sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion 2, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion2__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Flawed Emulsion 2 Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion 2, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion2__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Flawed Emulsion 2 Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Flawed Emulsion 2, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_FlawedEmulsion2__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Shifted Crisp sRGB Display
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Shifted Crisp, FilmLight E-Gamut2 T-LogE to sRGB display.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_ShiftedCrisp__filmlight-egamut2-tloge_to_srgb-display.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Shifted Crisp Display P3
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Shifted Crisp, FilmLight E-Gamut2 T-LogE to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_ShiftedCrisp__filmlight-egamut2-tloge_to_display-p3.cube, interpolation: tetrahedral}
+  - !<ColorSpace>
+    name: Shifted Crisp Rec.1886
+    family: OpenDRT
+    bitdepth: 32f
+    description: OpenDRT Shifted Crisp, FilmLight E-Gamut2 T-LogE to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: T-LogeE - E-Gamut 2}
+        - !<FileTransform> {src: OpenDRT_v1.1_ShiftedCrisp__filmlight-egamut2-tloge_to_rec1886.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: 2499DRT Log (2499)
+    aliases: [2499DRT Log, 2499]
+    family: JP2499DRT
+    equalitygroup: ""
+    bitdepth: 32f
+    description: JP2499DRT working log space, bridged from ACES2065-1 through linear Rec.709.
+    isdata: false
+    encoding: log
+    allocation: uniform
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: Linear Rec.709 (sRGB)}
+        - !<MatrixTransform> {matrix: [0.56279692, 0.32353076, 0.11374766, 0, 0.07769616, 0.74961017, 0.17266308, 0, 0.06464207, 0.19200710, 0.74330971, 0, 0, 0, 0, 1]}
+        - !<AllocationTransform> {allocation: lg2, vars: [-11, 6.64382, 0.00048828]}
+        - !<FileTransform> {src: Log2_2499log.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: 2499DRT Base sRGB
+    aliases: [2499DRT Base]
+    family: JP2499DRT
+    bitdepth: 32f
+    description: JP2499DRT base display transform to sRGB.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: 2499DRT Log (2499)}
+        - !<FileTransform> {src: 2499log_to_Base.cube, interpolation: tetrahedral}
+        - !<ExponentTransform> {value: 0.9, direction: forward}
+
+  - !<ColorSpace>
+    name: 2499DRT Base Display P3
+    family: JP2499DRT
+    bitdepth: 32f
+    description: JP2499DRT base display transform to Display P3.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: 2499DRT Log (2499)}
+        - !<FileTransform> {src: 2499log_to_P3.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: 2499DRT Base Rec.1886
+    family: JP2499DRT
+    bitdepth: 32f
+    description: JP2499DRT base display transform to Rec.1886.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: 2499DRT Log (2499)}
+        - !<FileTransform> {src: 2499log_to_Base.cube, interpolation: tetrahedral}
+        - !<ExponentTransform> {value: 0.9, direction: forward}
+        - !<ColorSpaceTransform> {src: Gamma 2.2 Encoded Rec.709, dst: Gamma 2.4 Encoded Rec.709}
+
+  - !<ColorSpace>
+    name: Raw
+    aliases: [Utility - Raw, none]
+    family: Utility
+    equalitygroup: ""
+    bitdepth: 32f
+    description: The utility "Raw" colorspace.
+    isdata: true
+    categories: [file-io, texture]
+    encoding: data
+    allocation: uniform
+
+named_transforms:
+  - !<NamedTransform>
+    name: sRGB - Curve
+    aliases: [srgb_crv, crv_srgb, Utility - Curve - sRGB]
+    description: |
+      Convert sRGB encoded RGB to generic linear RGB
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:Linear_to_sRGB-Curve:1.0
+    family: Utility
+    categories: [file-io]
+    encoding: sdr-video
+    inverse_transform: !<GroupTransform>
+      name: Linear to sRGB
+      children:
+        - !<ExponentWithLinearTransform> {gamma: 2.4, offset: 0.055, direction: inverse}
+
+  - !<NamedTransform>
+    name: Rec.1886 - Curve
+    aliases: [rec1886_crv, crv_rec1886, Utility - Curve - Rec.1886]
+    description: |
+      Convert Rec.1886 encoded RGB to generic linear RGB
+
+      CLFtransformID: urn:aswf:ocio:transformId:1.0:OCIO:Utility:Linear_to_Rec1886-Curve:1.0
+    family: Utility
+    categories: [file-io]
+    encoding: sdr-video
+    inverse_transform: !<GroupTransform>
+      name: Linear to Rec.1886
+      children:
+        - !<ExponentTransform> {value: 2.4, style: pass_thru, direction: inverse}
