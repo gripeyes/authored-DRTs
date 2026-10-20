@@ -14,6 +14,8 @@ Will most likely be evolving this in the future based on explorations and deleti
 
 `authored-DRTs` contains a slim OCIO v2 config centered on:
 
+- Proper Film display LUTs with linear ACES2065-1 (AP0) input
+
 - An authored OpenDRT family with multiple creative branches
 - An authored JP2499DRT family with custom variants
 - Non-neutral display-rendering views
@@ -120,6 +122,12 @@ A D65 response designed as a more authored and immediately finished-looking alte
 The D65 OpenDRT reference response, retained as the baseline for comparison with the authored views.
 
 `OpenDRT Standard` keeps the OpenDRT name explicitly because it is the reference/base view. Custom variants omit the `OpenDRT` prefix in the visible view name to keep menus cleaner.
+
+## Proper Film
+
+`Proper Film - Metallic` is available in both working configs for the sRGB and Display P3 displays. The two LUTs in `properfilm/` are matching output versions of the same Fujifilm X-Tra 400 negative to Eastman 5384 print simulation, exported from spektrafilm.
+
+The processing path converts the scene reference to linear ACES2065-1 (AP0), then applies the matching LUT with tetrahedral interpolation. Each LUT already includes its display encoding and is used as the final output, with no additional DRT, gamma, or display transform. No Rec.1886 version is supplied, so this view is exposed only for sRGB and Display P3.
 
 ## Authored JP2499 Family
 

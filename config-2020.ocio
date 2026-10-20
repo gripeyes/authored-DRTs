@@ -4,7 +4,7 @@ ocio_profile_version: 2.0
 
 environment:
   {}
-search_path: "luts:OpenDRT:OpenDRT/transfer-functions:2499DRT"
+search_path: "luts:OpenDRT:OpenDRT/transfer-functions:2499DRT:properfilm"
 strictparsing: true
 luma: [0.2126, 0.7152, 0.0722]
 
@@ -197,6 +197,7 @@ displays:
     - !<View> {name: Gentle Touch - Surreal Push, colorspace: Gentle Touch - Surreal Push sRGB Display}
     - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp sRGB Display}
     - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard sRGB Display}
+    - !<View> {name: Proper Film - Metallic, colorspace: Proper Film - Metallic sRGB Display}
     - !<View> {name: JP2499DRT, colorspace: 2499DRT Base sRGB}
     - !<View> {name: JP2499DRT - Editorial Split, colorspace: 2499DRT Base sRGB, looks: "JP2499DRT - Editorial Split"}
     - !<View> {name: JP2499DRT - Hard Contrast, colorspace: 2499DRT Base sRGB, looks: "JP2499DRT - Hard Contrast"}
@@ -225,6 +226,7 @@ displays:
     - !<View> {name: Gentle Touch - Surreal Push, colorspace: Gentle Touch - Surreal Push Display P3}
     - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp Display P3}
     - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard Display P3}
+    - !<View> {name: Proper Film - Metallic, colorspace: Proper Film - Metallic Display P3}
     - !<View> {name: JP2499DRT, colorspace: 2499DRT Base Display P3}
     - !<View> {name: JP2499DRT - Editorial Split, colorspace: 2499DRT Base Display P3, looks: "JP2499DRT - Editorial Split"}
     - !<View> {name: JP2499DRT - Hard Contrast, colorspace: 2499DRT Base Display P3, looks: "JP2499DRT - Hard Contrast"}
@@ -276,12 +278,40 @@ displays:
 
 active_displays: [sRGB, Display P3, Rec.1886, Log]
 
-active_views: [Flawed Emulsion, Flawed Emulsion - Mineral Fade, Flawed Emulsion - Chemical Veil, Flawed Emulsion - Spilled, Flawed Emulsion 2, Bleached, Bleached - Negative Print, Bleached - Oxide Residue, Gentle Touch, Gentle Touch - Negative Print, Gentle Touch - Surreal Push, Shifted Crisp, OpenDRT Standard, JP2499DRT, JP2499DRT - Editorial Split, JP2499DRT - Hard Contrast, JP2499DRT - Photochemical, JP2499DRT - Chemical Drift, JP2499DRT - Tarnished Print, JP2499DRT - Graphite Matte, JP2499DRT - Soot, JP2499DRT - Carbon Plate, JP2499DRT - Carbon Black, JP2499DRT - Blue Carbon Print, JP2499DRT - Funeral Bronze, JP2499DRT - Phoenix Drift, JP2499 Log, Filmlight T-LogE - E-Gamut 2, ACEScc, ACEScct, None]
+active_views: [Flawed Emulsion, Flawed Emulsion - Mineral Fade, Flawed Emulsion - Chemical Veil, Flawed Emulsion - Spilled, Flawed Emulsion 2, Bleached, Bleached - Negative Print, Bleached - Oxide Residue, Gentle Touch, Gentle Touch - Negative Print, Gentle Touch - Surreal Push, Shifted Crisp, OpenDRT Standard, Proper Film - Metallic, JP2499DRT, JP2499DRT - Editorial Split, JP2499DRT - Hard Contrast, JP2499DRT - Photochemical, JP2499DRT - Chemical Drift, JP2499DRT - Tarnished Print, JP2499DRT - Graphite Matte, JP2499DRT - Soot, JP2499DRT - Carbon Plate, JP2499DRT - Carbon Black, JP2499DRT - Blue Carbon Print, JP2499DRT - Funeral Bronze, JP2499DRT - Phoenix Drift, JP2499 Log, Filmlight T-LogE - E-Gamut 2, ACEScc, ACEScct, None]
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Legacy DRT/display-output colorspaces were intentionally pruned from this slim OpenDRT/JP2499DRT config.
 # Camera/input, ACES interchange, texture/file-rule, OpenDRT, and JP2499DRT spaces remain available.
 
 colorspaces:
+  - !<ColorSpace>
+    name: Proper Film - Metallic sRGB Display
+    family: Proper Film
+    bitdepth: 32f
+    description: |
+      Fujifilm X-Tra 400 negative to Eastman 5384 print, metallic grade.
+      Linear ACES2065-1 (AP0) input; display-encoded sRGB Display output.
+      The LUT includes display encoding; do not apply another output transform.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: Linear CIE-XYZ E, dst: ACES2065-1}
+        - !<FileTransform> {src: metalic_grade_ap0-srgbdisplay.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: Proper Film - Metallic Display P3
+    family: Proper Film
+    bitdepth: 32f
+    description: |
+      Fujifilm X-Tra 400 negative to Eastman 5384 print, metallic grade.
+      Linear ACES2065-1 (AP0) input; display-encoded Display P3 output.
+      The LUT includes display encoding; do not apply another output transform.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: Linear CIE-XYZ E, dst: ACES2065-1}
+        - !<FileTransform> {src: metalic_grade_ap0-p3display.cube, interpolation: tetrahedral}
+
 #Linear Stuff
 
   - !<ColorSpace> #Linear CIE-XYZ E
