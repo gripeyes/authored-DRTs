@@ -40,6 +40,7 @@ roles:
   rendering: ACEScg
   scene_linear: ACEScg
   srgb_linear: Linear Rec.709 (sRGB)
+  srgb_texture: sRGB Encoded Rec.709 (sRGB)
   texture_paint: sRGB Encoded Rec.709 (sRGB)
   # Substance Painter bitmap conventions, mapped to this config's ACES workflow.
   substance_3d_painter_standard_srgb: sRGB Encoded Rec.709 (sRGB)
@@ -842,7 +843,7 @@ colorspaces:
 
   - !<ColorSpace>
     name: sRGB Encoded Rec.709 (sRGB)
-    aliases: [srgb_encoded_rec709_srgb, srgb_texture, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, sRGB - Texture, srgb_tx, sRGB]
+    aliases: [srgb_encoded_rec709_srgb, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, sRGB - Texture, srgb_tx, sRGB]
     family: Utility
     equalitygroup: ""
     bitdepth: 32f

@@ -45,6 +45,7 @@ roles:
   matte_paint: sRGB - Texture
   texture_paint: sRGB - Texture
   srgb_linear: Linear Rec.709
+  srgb_texture: sRGB - Texture
 
   # Substance Painter roles
   # 8/16-bit bitmap color textures are almost always authored/display-referred sRGB.
@@ -1992,7 +1993,7 @@ colorspaces:
 
   - !<ColorSpace> #sRGB - Texture
     name: sRGB - Texture
-    aliases: [sRGB Encoded Rec.709 (sRGB), srgb_encoded_rec709_srgb, srgb_texture, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, srgb_tx]
+    aliases: [sRGB Encoded Rec.709 (sRGB), srgb_encoded_rec709_srgb, srgb_rec709_scene, Utility - sRGB - Texture, Input - Generic - sRGB - Texture, srgb_tx]
     family: Utility
     equalitygroup:
     bitdepth: 32f
