@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ProcessList compCLFversion="3.0" id="SpektraSynthetic-261027_SpektraSynthetic_neutral_dense_DisplayP3_4D5350" name="SpektraSynthetic photographic display transform">
+<ProcessList compCLFversion="3.0" id="Synthetic-261027_Synthetic_neutral_dense_DisplayP3_4D5350" name="Synthetic photographic display transform">
 <InputDescriptor>Linear ACES2065-1 / AP0</InputDescriptor>
 <OutputDescriptor>Display-referred Display P3 encoded RGB</OutputDescriptor>
 <Description>AP0 component domain [-256, 256]. Outside-domain values reach LUT endpoints. Shaper is sampling allocation, not PQ or ACEScct. See companion manifest for omitted effects and OCIO connection.</Description>

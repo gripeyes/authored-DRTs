@@ -178,6 +178,6 @@ This is a personal authored DRT config. Expect changes as looks are tested, rena
 The goal is not to preserve every experiment. The goal is a small, useful set of authored display responses that feel intentional.
 
 
-### SpektraSynthetic Display P3 collection — 2026-10-27
+### Synthetic Display P3 collection — 2026-10-27
 
-The ACEScg OCIO 2.4 config now includes 13 authored SpektraSynthetic Display P3 views, with P3 first/default. Other display families are preserved. See [collection settings, validation and usage](SpektraSynthetic/README.md).
+The ACEScg OCIO 2.4 config now includes 13 authored Synthetic Display P3 views, with P3 first/default. Other display families are preserved. See [collection settings, validation and usage](Synthetic/README.md).

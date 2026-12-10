@@ -1,12 +1,12 @@
-# SpektraSynthetic — authored Display P3 views
+# Synthetic — authored Display P3 views
 
 Baked 2026-10-27 from the accepted 0.8.4 photographic mathematics, using the installed native Nuke Metal exporter. The subsequent 0.8.5 OFX changes preset menus and the fresh-node display default; all 13 saved bake recipes reproduce their earlier native output exactly.
 
 ## Use
 
-Load `../config-acescg-ocio2.4.ocio` as the custom OCIO configuration in Houdini/Nuke. Keep rendering/compositing in **ACEScg**. Choose **Display P3 - Display**, then a **SpektraSynthetic - …** view. P3 is now the first/default active display; Clean Neutral is its default view. Existing ACES/OpenDRT/JP2499/Proper Film views and other active displays are retained. The separate Rec.2020 config is unchanged by this task.
+Load `../config-acescg-ocio2.4.ocio` as the custom OCIO configuration in Houdini/Nuke. Keep rendering/compositing in **ACEScg**. Choose **Display P3 - Display**, then a **Synthetic - …** view. P3 is now the first/default active display; Clean Neutral is its default view. Existing ACES/OpenDRT/JP2499/Proper Film views and other active displays are retained. The separate Rec.2020 config is unchanged by this task.
 
-The configuration converts its scene reference to the CLF's **linear AP0** input through the existing ACES colour spaces. Each CLF produces **encoded Display P3**, with no second DRT or display encoding. Files must remain alongside the config in this `SpektraSynthetic` folder. Restart/reload the application's OCIO configuration to discard cached menus.
+The configuration converts its scene reference to the CLF's **linear AP0** input through the existing ACES colour spaces. Each CLF produces **encoded Display P3**, with no second DRT or display encoding. Files must remain alongside the config in this `Synthetic` folder. Restart/reload the application's OCIO configuration to discard cached menus.
 
 All 13 views use **129³ float CLF tables**, tetrahedral interpolation, and the existing signed log1p allocation with **[-256,+256] per AP0 component**. Values outside that range reach endpoints. The automatic exporter omits grain, spatial optics/DIR, glare, automatic exposure and local Dodge & Burn. The corresponding manifests list active omissions and retain each original numeric snapshot.
 
@@ -46,7 +46,7 @@ Backups: `~/Library/Application Support/spektrasynthetic/installations/0.8.4/bac
 
 ## Neutral / Dense addition — 0.8.6
 
-**SpektraSynthetic - Neutral Dense** is now available under **Display P3 - Display**, immediately after Clean Neutral. The collection now contains 14 views. Clean Neutral remains the default, all 13 prior CLFs are unchanged, and all 106 previous display/view processors retain identical tested output.
+**Synthetic - Neutral Dense** is now available under **Display P3 - Display**, immediately after Clean Neutral. The collection now contains 14 views. Clean Neutral remains the default, all 13 prior CLFs are unchanged, and all 106 previous display/view processors retain identical tested output.
 
 Dense uses its own saved neutral formation: negative shadow separation 0.16, paper density 1.85, contrast 1.6 and midtone-matched paper speed -0.8439641091001606. It retains the Clean starter's Full-range Synthetic v3 foundation; no initialization overwrites its authored changes. Its saved colour-adaptation master is off, matching the reviewed Dense/Clean comparison. The bake does not inherit an arbitrary open node's setup.
 
