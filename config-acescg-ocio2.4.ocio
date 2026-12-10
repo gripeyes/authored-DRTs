@@ -2,7 +2,7 @@ ocio_profile_version: 2.4
 
 environment:
   {}
-search_path: "OpenDRT:OpenDRT/transfer-functions:2499DRT:properfilm"
+search_path: "OpenDRT:OpenDRT/transfer-functions:2499DRT:properfilm:SpektraSynthetic"
 strictparsing: true
 luma: [0.2126, 0.7152, 0.0722]
 name: aces2-official-tweaked
@@ -142,6 +142,20 @@ displays:
     - !<Views> [Un-tone-mapped]
     - !<View> {name: Raw, colorspace: Raw}
   Display P3 - Display:
+    - !<View> {name: "SpektraSynthetic - Clean Neutral", colorspace: "SpektraSynthetic - Clean Neutral - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Neutral Dense", colorspace: "SpektraSynthetic - Neutral Dense - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Neutral2", colorspace: "SpektraSynthetic - Neutral2 - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Electric Burgundy", colorspace: "SpektraSynthetic - Electric Burgundy - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Cobalt Copper", colorspace: "SpektraSynthetic - Cobalt Copper - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Aubergine Porcelain", colorspace: "SpektraSynthetic - Aubergine Porcelain - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Mineral Umber", colorspace: "SpektraSynthetic - Mineral Umber - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Pewter Crimson", colorspace: "SpektraSynthetic - Pewter Crimson - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Amber Deepwater", colorspace: "SpektraSynthetic - Amber Deepwater - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Vermilion Carbon", colorspace: "SpektraSynthetic - Vermilion Carbon - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Garnet Shadow", colorspace: "SpektraSynthetic - Garnet Shadow - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Petrol Nocturne", colorspace: "SpektraSynthetic - Petrol Nocturne - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Olive Ember", colorspace: "SpektraSynthetic - Olive Ember - Display P3 output"}
+    - !<View> {name: "SpektraSynthetic - Wine Cyan", colorspace: "SpektraSynthetic - Wine Cyan - Display P3 output"}
     - !<View> {name: ACES 2.0 - D65, view_transform: ACES 2.0 - SDR 100 nits (P3 D65), display_colorspace: Display P3 - Display}
     - !<View> {name: ACES 2.0 - D60, view_transform: ACES 2.0 - SDR 100 nits (P3 D60 in P3 D65), display_colorspace: Display P3 - Display}
     - !<View> {name: Flawed Emulsion, colorspace: Flawed Emulsion Display P3}
@@ -158,6 +172,7 @@ displays:
     - !<View> {name: Shifted Crisp, colorspace: Shifted Crisp Display P3}
     - !<View> {name: OpenDRT Standard, colorspace: OpenDRT Standard Display P3}
     - !<View> {name: Proper Film - Metallic, colorspace: Proper Film - Metallic Display P3}
+    - !<View> {name: Proper Film - Cloth, colorspace: Proper Film - Cloth Display P3}
     - !<View> {name: JP2499, colorspace: 2499DRT Base Display P3}
     - !<View> {name: JP2499 - Editorial Split, colorspace: 2499DRT Base Display P3, looks: JP2499 - Editorial Split}
     - !<View> {name: JP2499 - Hard Contrast, colorspace: 2499DRT Base Display P3, looks: JP2499 - Hard Contrast}
@@ -216,8 +231,8 @@ displays:
     - !<View> {name: Raw, colorspace: Raw}
     - !<Views> [ACES 2.0 - HDR 1000 nits (P3 D65), ACES 2.0 - D65, Un-tone-mapped]
 
-active_displays: [sRGB - Display, Display P3 - Display, Rec.1886 Rec.709 - Display]
-active_views: [Flawed Emulsion, Flawed Emulsion - Mineral Fade, Flawed Emulsion - Chemical Veil, Flawed Emulsion - Spilled, Flawed Emulsion 2, Bleached, Bleached - Negative Print, Bleached - Oxide Residue, Gentle Touch, Gentle Touch - Negative Print, Gentle Touch - Surreal Push, Shifted Crisp, OpenDRT Standard, Proper Film - Metallic, JP2499, JP2499 - Editorial Split, JP2499 - Hard Contrast, JP2499 - Photochemical, JP2499 - Chemical Drift, JP2499 - Tarnished Print, JP2499 - Graphite Matte, JP2499 - Soot, JP2499 - Carbon Plate, JP2499 - Carbon Black, JP2499 - Blue Carbon Print, JP2499 - Funeral Bronze, JP2499 - Phoenix Drift, ACES 2.0 - D65, ACES 2.0 - D60, Un-tone-mapped, Raw]
+active_displays: [Display P3 - Display, sRGB - Display, Rec.1886 Rec.709 - Display]
+active_views: ["SpektraSynthetic - Clean Neutral", "SpektraSynthetic - Neutral Dense", "SpektraSynthetic - Neutral2", "SpektraSynthetic - Electric Burgundy", "SpektraSynthetic - Cobalt Copper", "SpektraSynthetic - Aubergine Porcelain", "SpektraSynthetic - Mineral Umber", "SpektraSynthetic - Pewter Crimson", "SpektraSynthetic - Amber Deepwater", "SpektraSynthetic - Vermilion Carbon", "SpektraSynthetic - Garnet Shadow", "SpektraSynthetic - Petrol Nocturne", "SpektraSynthetic - Olive Ember", "SpektraSynthetic - Wine Cyan", Flawed Emulsion, Flawed Emulsion - Mineral Fade, Flawed Emulsion - Chemical Veil, Flawed Emulsion - Spilled, Flawed Emulsion 2, Bleached, Bleached - Negative Print, Bleached - Oxide Residue, Gentle Touch, Gentle Touch - Negative Print, Gentle Touch - Surreal Push, Shifted Crisp, OpenDRT Standard, Proper Film - Metallic, Proper Film - Cloth, JP2499, JP2499 - Editorial Split, JP2499 - Hard Contrast, JP2499 - Photochemical, JP2499 - Chemical Drift, JP2499 - Tarnished Print, JP2499 - Graphite Matte, JP2499 - Soot, JP2499 - Carbon Plate, JP2499 - Carbon Black, JP2499 - Blue Carbon Print, JP2499 - Funeral Bronze, JP2499 - Phoenix Drift, ACES 2.0 - D65, ACES 2.0 - D60, Un-tone-mapped, Raw]
 inactive_colorspaces: [CIE XYZ-D65 - Display-referred, CIE XYZ-D65 - Scene-referred]
 
 looks:
@@ -711,6 +726,20 @@ display_colorspaces:
     from_display_reference: !<BuiltinTransform> {style: DISPLAY - CIE-XYZ-D65_to_ST2084-P3-D65}
 
 colorspaces:
+  - !<ColorSpace>
+    name: Proper Film - Cloth Display P3
+    family: Proper Film
+    bitdepth: 32f
+    description: |
+      Kodak Ektar 100 negative to Kodak Ektacolor Edge print, cloth look.
+      Linear ACES2065-1 (AP0) input; display-encoded Display P3 output.
+      Display-encoded Display P3 output; do not apply another output transform.
+    isdata: false
+    from_scene_reference: !<GroupTransform>
+      children:
+        - !<ColorSpaceTransform> {src: ACES2065-1, dst: ACES2065-1}
+        - !<FileTransform> {src: cloth_ap0_p3display.cube, interpolation: tetrahedral}
+
   - !<ColorSpace>
     name: Proper Film - Metallic sRGB Display
     family: Proper Film
@@ -1619,6 +1648,160 @@ colorspaces:
     categories: [file-io, texture]
     encoding: data
     allocation: uniform
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Clean Neutral - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: clean_neutral_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Neutral Dense - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: neutral_dense_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Neutral2 - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: neutral2_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Electric Burgundy - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: electric_burgundy_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Cobalt Copper - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: cobalt_copper_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Aubergine Porcelain - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: aubergine_porcelain_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Mineral Umber - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: mineral_umber_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Pewter Crimson - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: pewter_crimson_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Amber Deepwater - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: amber_deepwater_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Vermilion Carbon - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: vermilion_carbon_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Garnet Shadow - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: garnet_shadow_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Petrol Nocturne - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: petrol_nocturne_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Olive Ember - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: olive_ember_DisplayP3.clf, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: "SpektraSynthetic - Wine Cyan - Display P3 output"
+    family: Display/SpektraSynthetic
+    equalitygroup: ""
+    bitdepth: 32f
+    description: Complete authored Display P3 photographic display transform; linear AP0 input. See companion manifest.
+    isdata: false
+    encoding: sdr-video
+    allocation: uniform
+    from_scene_reference: !<FileTransform> {src: wine_cyan_DisplayP3.clf, interpolation: tetrahedral}
 
 named_transforms:
   - !<NamedTransform>

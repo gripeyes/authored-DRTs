@@ -129,6 +129,8 @@ The D65 OpenDRT reference response, retained as the baseline for comparison with
 
 The processing path converts the scene reference to linear ACES2065-1 (AP0), then applies the matching LUT with tetrahedral interpolation. Each LUT already includes its display encoding and is used as the final output, with no additional DRT, gamma, or display transform. No Rec.1886 version is supplied, so this view is exposed only for sRGB and Display P3.
 
+`Proper Film - Cloth` is available in both working configs for Display P3 only, using the Kodak Ektar 100 negative to Kodak Ektacolor Edge print simulation. The scene reference is converted to linear ACES2065-1 (AP0) before tetrahedral LUT evaluation. The LUT output is already display-encoded and receives no additional output transform.
+
 ## Authored JP2499 Family
 
 The JP2499DRT family consists of the following authored variants:
@@ -174,3 +176,8 @@ This config is built from and inspired by work from:
 This is a personal authored DRT config. Expect changes as looks are tested, renamed, hidden, or removed.
 
 The goal is not to preserve every experiment. The goal is a small, useful set of authored display responses that feel intentional.
+
+
+### SpektraSynthetic Display P3 collection — 2026-10-27
+
+The ACEScg OCIO 2.4 config now includes 13 authored SpektraSynthetic Display P3 views, with P3 first/default. Other display families are preserved. See [collection settings, validation and usage](SpektraSynthetic/README.md).
