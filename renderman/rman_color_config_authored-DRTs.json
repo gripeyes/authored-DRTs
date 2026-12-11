@@ -1,8 +1,8 @@
 {
   "help": [
-    "RenderMan texture defaults for the authored-DRTs OCIO configs.",
-    "EXR defaults to the rendering space; HDR defaults to linear Rec.709.",
-    "Review source color spaces, especially HDRI EXRs and non-color maps."
+    "Filename rules follow the ACEScg config for ordinary texture filenames; EXR and fallback use the active rendering space.",
+    "RenderMan receives only the image basename in these rules; inspect path-based tags and uncommon formats manually.",
+    "Normal and bump nodes are always data. Review HDRI EXRs before conversion."
   ],
   "ocio_aliases": {
     "rendering": "rendering",
@@ -10,7 +10,11 @@
     "srgb_linear": "srgblin",
     "data": "data",
     "ACEScg": "acescg",
-    "Linear Rec.2020": "linrec2020"
+    "Linear Rec.2020": "linrec2020",
+    "ACEScct": "acescct",
+    "ACES2065-1": "aces2065",
+    "Gamma 2.2 Encoded Rec.709": "g22rec709",
+    "sRGB Encoded P3-D65": "srgbp3"
   },
   "ocio_aliases_help": {
     "rendering": "Already in the selected rendering space.",
@@ -18,7 +22,11 @@
     "srgb_linear": "Linear Rec.709/sRGB, including typical HDRIs.",
     "data": "Non-color data; no color conversion.",
     "ACEScg": "Linear ACEScg (AP1).",
-    "Linear Rec.2020": "Linear Rec.2020."
+    "Linear Rec.2020": "Linear Rec.2020.",
+    "ACEScct": "ACEScct encoded AP1.",
+    "ACES2065-1": "Linear ACES2065-1 AP0.",
+    "Gamma 2.2 Encoded Rec.709": "Gamma 2.2 encoded Rec.709.",
+    "sRGB Encoded P3-D65": "sRGB encoded P3-D65."
   },
   "conversion_rules": {
     "pattern": {
@@ -32,52 +40,13 @@
         "data_type": "half",
         "compression": "pxr24",
         "compression_level": null,
-        "ocioconvert": "srgb_texture"
+        "ocioconvert": "rendering"
       },
       "rules": {
-        "'%(img_type)s' == 'float'": {
+        "%(img_atlas)d == True": {
           "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "'%(img_ext)s'.lower() == '.hdr'": {
-          "args": {
-            "ocioconvert": "srgb_linear"
-          }
-        },
-        "'%(img_ext)s'.lower() == '.exr'": {
-          "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "ACEScg"
-          }
-        },
-        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "Linear Rec.2020"
-          }
-        },
-        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "srgb_linear"
-          }
-        },
-        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "srgb_texture"
-          }
-        },
-        "re.search(r'(?:^|[_\\.\\-])(raw|data|noncolor|non_color|normal|normalgl|normaldx|nrm|roughness|rough|metallic|metalness|metal|height|displacement|disp|bump|ambientocclusion|occlusion|ao|glossiness|gloss|cavity|curvature|thickness|anisotropy|aniso|mask|opacity|alpha|orm|arm)(?:$|[_\\.\\-])', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "data"
-          }
-        },
-        "'%(node_type)s' in ('PxrBump', 'PxrNormalMap')": {
-          "args": {
-            "ocioconvert": "data"
+            "smode": "clamp",
+            "tmode": "clamp"
           }
         },
         "'%(node_type)s' == 'PxrBumpRoughness'": {
@@ -97,13 +66,164 @@
               "invertV": 0,
               "refit": 1
             }
-          }
+          },
+          "break": true
         },
-        "%(img_atlas)d == True": {
+        "'%(node_type)s' in ('PxrBump', 'PxrNormalMap')": {
           "args": {
-            "smode": "clamp",
-            "tmode": "clamp"
-          }
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-][rR][aA][wW][/_.-].*|.*[/_.-][rR][aA][wW]\\\\..*|.*_raw_.*|.*_raw\\\\..*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](data|noncolor|non_color|utility_raw)[/_.-].*|.*_(data|noncolor|non_color|utility_raw)_.*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(ACEScg|acescg|lin_ap1|lin_acescg).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          },
+          "break": true
+        },
+        "re.search('.*(ACEScct|acescct).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScct"
+          },
+          "break": true
+        },
+        "re.search('.*(ACES2065-1|aces2065_1|lin_ap0).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACES2065-1"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.2020|lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.709|lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
+        },
+        "re.search('.*(g22_rec709|g22_encoded_rec709).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Gamma 2.2 Encoded Rec.709"
+          },
+          "break": true
+        },
+        "re.search('.*(srgb_encoded_p3d65|srgb_p3d65|srgb_displayp3).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "sRGB Encoded P3-D65"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](sRGB|srgb|srgb_tx|srgb_texture)[/_.-].*|.*_(sRGB|srgb|srgb_tx|srgb_texture)_.*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(Normal|normal|NRM|nrm|Norm|norm|NormalGL|normalGL|NormalDX|normalDX|CoatNormal|coatNormal|Coat_Normal|coat_normal|Tangent|tangent|CoatTangent|coatTangent|Coat_Tangent|coat_tangent|Roughness|roughness|Rough|rough|Metallic|metallic|Metalness|metalness|Metal|metal|Height|height|Displacement|displacement|Disp|disp|Bump|bump|AmbientOcclusion|ambientOcclusion|Occlusion|occlusion|AO|ao|Glossiness|glossiness|Gloss|gloss|Cavity|cavity|Curvature|curvature|Thickness|thickness|Anisotropy|anisotropy|Aniso|aniso|AnisotropyLevel|anisotropyLevel|Anisotropy_Level|anisotropy_level|AnisoLevel|anisoLevel|Aniso_Level|aniso_level|AnisotropyAngle|anisotropyAngle|Anisotropy_Angle|anisotropy_angle|AnisoAngle|anisoAngle|Aniso_Angle|aniso_angle|Mask|mask|ID|id|MatID|matid|Opacity|opacity|Alpha|alpha|_nm|_nrm|_normal|_rough|_roughness|_rm|_metal|_metallic|_metalness|_mm|_height|_hm|_disp|_dm|_bump|_ao|_occ|_gloss|_gm|_cavity|_cm|_curv|_thick|_aniso|_anisotropy|_anisolevel|_aniso_level|_anisotropy_level|_anisoangle|_aniso_angle|_anisotropy_angle|_mask|_id|_opacity|_alpha|_arm|_orm|_om)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceColor|subsurfaceColor|Subsurface_Color|subsurface_color|SSSColor|sssColor|SSS_Color|sss_color|TransmissionColor|transmissionColor|Transmission_Color|transmission_color|TranslucencyColor|translucencyColor|Translucency_Color|translucency_color|SpecularColor|specularColor|Specular_Color|specular_color|CoatColor|coatColor|Coat_Color|coat_color|FuzzColor|fuzzColor|Fuzz_Color|fuzz_color|SheenColor|sheenColor|Sheen_Color|sheen_color|EmissionColor|emissionColor|Emission_Color|emission_color)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseWeight|baseWeight|base_weight|SpecularWeight|specularWeight|specular_weight|SpecularAnisotropyAngle|specularAnisotropyAngle|specular_anisotropy_angle|CoatWeight|coatWeight|coat_weight|CoatRoughness|coatRoughness|coat_roughness|CoatRoughnessAnisotropy|coatRoughnessAnisotropy|coat_roughness_anisotropy|CoatAnisotropyAngle|coatAnisotropyAngle|coat_anisotropy_angle|CoatDarkening|coatDarkening|coat_darkening|CoatNormal|coatNormal|coat_normal|TransmissionWeight|transmissionWeight|transmission_weight|TransmissionDepth|transmissionDepth|transmission_depth|TransmissionScatterAnisotropy|transmissionScatterAnisotropy|transmission_scatter_anisotropy|TransmissionDispersionScale|transmissionDispersionScale|transmission_dispersion_scale|TransmissionDispersionAbbeNumber|transmissionDispersionAbbeNumber|transmission_dispersion_abbe_number|Translucency|translucency|TranslucencyWeight|translucencyWeight|translucency_weight|SubsurfaceWeight|subsurfaceWeight|subsurface_weight|SubsurfaceRadius|subsurfaceRadius|subsurface_radius|SubsurfaceRadiusScale|subsurfaceRadiusScale|subsurface_radius_scale|SubsurfaceScatterAnisotropy|subsurfaceScatterAnisotropy|subsurface_scatter_anisotropy|FuzzWeight|fuzzWeight|fuzz_weight|FuzzRoughness|fuzzRoughness|fuzz_roughness|SheenWeight|sheenWeight|sheen_weight|EmissionWeight|emissionWeight|emission_weight|EmissionLuminance|emissionLuminance|emission_luminance|ThinFilmWeight|thinFilmWeight|thin_film_weight|ThinFilmThickness|thinFilmThickness|thin_film_thickness|ThinWalled|thinWalled|thin_walled|IOR|Ior|ior|SpecularIOR|specularIOR|specular_ior|CoatIOR|coatIOR|coat_ior|ThinFilmIOR|thinFilmIOR|thin_film_ior|IndexOfRefraction|indexOfRefraction|index_of_refraction)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceMask|subsurfaceMask|Subsurface_Mask|subsurface_mask|SSSMask|sssMask|SSS_Mask|sss_mask|TransmissionMask|transmissionMask|Transmission_Mask|transmission_mask|TranslucencyMask|translucencyMask|Translucency_Mask|translucency_mask|SpecularLevel|specularLevel|Specular_Level|specular_level|SpecularAmount|specularAmount|Specular_Amount|specular_amount|CoatMask|coatMask|Coat_Mask|coat_mask|SheenMask|sheenMask|Sheen_Mask|sheen_mask)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseColor|baseColor|basecolor|Base_Color|base_color|Albedo|albedo|Diffuse|diffuse|Diff|diff|Color|color|Colour|colour|Col|col|Base|base)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpeg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tga'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.png'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tif'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tiff'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.bmp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.webp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
         }
       }
     },
@@ -118,50 +238,165 @@
         "data_type": null,
         "compression": "pxr24",
         "compression_level": null,
-        "ocioconvert": "srgb_linear"
+        "ocioconvert": "rendering"
       },
       "rules": {
-        "'%(img_type)s' == 'float'": {
-          "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "'%(img_ext)s'.lower() == '.hdr'": {
-          "args": {
-            "ocioconvert": "srgb_linear"
-          }
-        },
-        "'%(img_ext)s'.lower() == '.exr'": {
-          "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "ACEScg"
-          }
-        },
-        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "Linear Rec.2020"
-          }
-        },
-        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "srgb_linear"
-          }
-        },
-        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
-          "args": {
-            "ocioconvert": "srgb_texture"
-          }
-        },
         "'%(node_type)s' == 'PxrDomeLight'": {
           "args": {
             "texture_type": "envlatl",
             "smode": "periodic",
             "tmode": "clamp"
           }
+        },
+        "re.search('.*[/_.-][rR][aA][wW][/_.-].*|.*[/_.-][rR][aA][wW]\\\\..*|.*_raw_.*|.*_raw\\\\..*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](data|noncolor|non_color|utility_raw)[/_.-].*|.*_(data|noncolor|non_color|utility_raw)_.*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(ACEScg|acescg|lin_ap1|lin_acescg).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          },
+          "break": true
+        },
+        "re.search('.*(ACEScct|acescct).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScct"
+          },
+          "break": true
+        },
+        "re.search('.*(ACES2065-1|aces2065_1|lin_ap0).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACES2065-1"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.2020|lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.709|lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
+        },
+        "re.search('.*(g22_rec709|g22_encoded_rec709).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Gamma 2.2 Encoded Rec.709"
+          },
+          "break": true
+        },
+        "re.search('.*(srgb_encoded_p3d65|srgb_p3d65|srgb_displayp3).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "sRGB Encoded P3-D65"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](sRGB|srgb|srgb_tx|srgb_texture)[/_.-].*|.*_(sRGB|srgb|srgb_tx|srgb_texture)_.*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(Normal|normal|NRM|nrm|Norm|norm|NormalGL|normalGL|NormalDX|normalDX|CoatNormal|coatNormal|Coat_Normal|coat_normal|Tangent|tangent|CoatTangent|coatTangent|Coat_Tangent|coat_tangent|Roughness|roughness|Rough|rough|Metallic|metallic|Metalness|metalness|Metal|metal|Height|height|Displacement|displacement|Disp|disp|Bump|bump|AmbientOcclusion|ambientOcclusion|Occlusion|occlusion|AO|ao|Glossiness|glossiness|Gloss|gloss|Cavity|cavity|Curvature|curvature|Thickness|thickness|Anisotropy|anisotropy|Aniso|aniso|AnisotropyLevel|anisotropyLevel|Anisotropy_Level|anisotropy_level|AnisoLevel|anisoLevel|Aniso_Level|aniso_level|AnisotropyAngle|anisotropyAngle|Anisotropy_Angle|anisotropy_angle|AnisoAngle|anisoAngle|Aniso_Angle|aniso_angle|Mask|mask|ID|id|MatID|matid|Opacity|opacity|Alpha|alpha|_nm|_nrm|_normal|_rough|_roughness|_rm|_metal|_metallic|_metalness|_mm|_height|_hm|_disp|_dm|_bump|_ao|_occ|_gloss|_gm|_cavity|_cm|_curv|_thick|_aniso|_anisotropy|_anisolevel|_aniso_level|_anisotropy_level|_anisoangle|_aniso_angle|_anisotropy_angle|_mask|_id|_opacity|_alpha|_arm|_orm|_om)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceColor|subsurfaceColor|Subsurface_Color|subsurface_color|SSSColor|sssColor|SSS_Color|sss_color|TransmissionColor|transmissionColor|Transmission_Color|transmission_color|TranslucencyColor|translucencyColor|Translucency_Color|translucency_color|SpecularColor|specularColor|Specular_Color|specular_color|CoatColor|coatColor|Coat_Color|coat_color|FuzzColor|fuzzColor|Fuzz_Color|fuzz_color|SheenColor|sheenColor|Sheen_Color|sheen_color|EmissionColor|emissionColor|Emission_Color|emission_color)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseWeight|baseWeight|base_weight|SpecularWeight|specularWeight|specular_weight|SpecularAnisotropyAngle|specularAnisotropyAngle|specular_anisotropy_angle|CoatWeight|coatWeight|coat_weight|CoatRoughness|coatRoughness|coat_roughness|CoatRoughnessAnisotropy|coatRoughnessAnisotropy|coat_roughness_anisotropy|CoatAnisotropyAngle|coatAnisotropyAngle|coat_anisotropy_angle|CoatDarkening|coatDarkening|coat_darkening|CoatNormal|coatNormal|coat_normal|TransmissionWeight|transmissionWeight|transmission_weight|TransmissionDepth|transmissionDepth|transmission_depth|TransmissionScatterAnisotropy|transmissionScatterAnisotropy|transmission_scatter_anisotropy|TransmissionDispersionScale|transmissionDispersionScale|transmission_dispersion_scale|TransmissionDispersionAbbeNumber|transmissionDispersionAbbeNumber|transmission_dispersion_abbe_number|Translucency|translucency|TranslucencyWeight|translucencyWeight|translucency_weight|SubsurfaceWeight|subsurfaceWeight|subsurface_weight|SubsurfaceRadius|subsurfaceRadius|subsurface_radius|SubsurfaceRadiusScale|subsurfaceRadiusScale|subsurface_radius_scale|SubsurfaceScatterAnisotropy|subsurfaceScatterAnisotropy|subsurface_scatter_anisotropy|FuzzWeight|fuzzWeight|fuzz_weight|FuzzRoughness|fuzzRoughness|fuzz_roughness|SheenWeight|sheenWeight|sheen_weight|EmissionWeight|emissionWeight|emission_weight|EmissionLuminance|emissionLuminance|emission_luminance|ThinFilmWeight|thinFilmWeight|thin_film_weight|ThinFilmThickness|thinFilmThickness|thin_film_thickness|ThinWalled|thinWalled|thin_walled|IOR|Ior|ior|SpecularIOR|specularIOR|specular_ior|CoatIOR|coatIOR|coat_ior|ThinFilmIOR|thinFilmIOR|thin_film_ior|IndexOfRefraction|indexOfRefraction|index_of_refraction)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceMask|subsurfaceMask|Subsurface_Mask|subsurface_mask|SSSMask|sssMask|SSS_Mask|sss_mask|TransmissionMask|transmissionMask|Transmission_Mask|transmission_mask|TranslucencyMask|translucencyMask|Translucency_Mask|translucency_mask|SpecularLevel|specularLevel|Specular_Level|specular_level|SpecularAmount|specularAmount|Specular_Amount|specular_amount|CoatMask|coatMask|Coat_Mask|coat_mask|SheenMask|sheenMask|Sheen_Mask|sheen_mask)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseColor|baseColor|basecolor|Base_Color|base_color|Albedo|albedo|Diffuse|diffuse|Diff|diff|Color|color|Colour|colour|Col|col|Base|base)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpeg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tga'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.png'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tif'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tiff'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.bmp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.webp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
         }
       }
     },
@@ -176,43 +411,158 @@
         "data_type": "half",
         "compression": "pxr24",
         "compression_level": null,
-        "ocioconvert": "srgb_texture"
+        "ocioconvert": "rendering"
       },
       "rules": {
-        "'%(img_type)s' == 'float'": {
+        "re.search('.*[/_.-][rR][aA][wW][/_.-].*|.*[/_.-][rR][aA][wW]\\\\..*|.*_raw_.*|.*_raw\\\\..*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
-            "ocioconvert": "rendering"
-          }
+            "ocioconvert": "data"
+          },
+          "break": true
         },
-        "'%(img_ext)s'.lower() == '.hdr'": {
+        "re.search('.*[/_.-](data|noncolor|non_color|utility_raw)[/_.-].*|.*_(data|noncolor|non_color|utility_raw)_.*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
-            "ocioconvert": "srgb_linear"
-          }
+            "ocioconvert": "data"
+          },
+          "break": true
         },
-        "'%(img_ext)s'.lower() == '.exr'": {
-          "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(ACEScg|acescg|lin_ap1|lin_acescg).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "ACEScg"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(ACEScct|acescct).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScct"
+          },
+          "break": true
+        },
+        "re.search('.*(ACES2065-1|aces2065_1|lin_ap0).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACES2065-1"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.2020|lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "Linear Rec.2020"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(Linear Rec\\\\.709|lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "srgb_linear"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(g22_rec709|g22_encoded_rec709).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Gamma 2.2 Encoded Rec.709"
+          },
+          "break": true
+        },
+        "re.search('.*(srgb_encoded_p3d65|srgb_p3d65|srgb_displayp3).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "sRGB Encoded P3-D65"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](sRGB|srgb|srgb_tx|srgb_texture)[/_.-].*|.*_(sRGB|srgb|srgb_tx|srgb_texture)_.*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "srgb_texture"
-          }
+          },
+          "break": true
+        },
+        "re.search('.*(_(Normal|normal|NRM|nrm|Norm|norm|NormalGL|normalGL|NormalDX|normalDX|CoatNormal|coatNormal|Coat_Normal|coat_normal|Tangent|tangent|CoatTangent|coatTangent|Coat_Tangent|coat_tangent|Roughness|roughness|Rough|rough|Metallic|metallic|Metalness|metalness|Metal|metal|Height|height|Displacement|displacement|Disp|disp|Bump|bump|AmbientOcclusion|ambientOcclusion|Occlusion|occlusion|AO|ao|Glossiness|glossiness|Gloss|gloss|Cavity|cavity|Curvature|curvature|Thickness|thickness|Anisotropy|anisotropy|Aniso|aniso|AnisotropyLevel|anisotropyLevel|Anisotropy_Level|anisotropy_level|AnisoLevel|anisoLevel|Aniso_Level|aniso_level|AnisotropyAngle|anisotropyAngle|Anisotropy_Angle|anisotropy_angle|AnisoAngle|anisoAngle|Aniso_Angle|aniso_angle|Mask|mask|ID|id|MatID|matid|Opacity|opacity|Alpha|alpha|_nm|_nrm|_normal|_rough|_roughness|_rm|_metal|_metallic|_metalness|_mm|_height|_hm|_disp|_dm|_bump|_ao|_occ|_gloss|_gm|_cavity|_cm|_curv|_thick|_aniso|_anisotropy|_anisolevel|_aniso_level|_anisotropy_level|_anisoangle|_aniso_angle|_anisotropy_angle|_mask|_id|_opacity|_alpha|_arm|_orm|_om)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceColor|subsurfaceColor|Subsurface_Color|subsurface_color|SSSColor|sssColor|SSS_Color|sss_color|TransmissionColor|transmissionColor|Transmission_Color|transmission_color|TranslucencyColor|translucencyColor|Translucency_Color|translucency_color|SpecularColor|specularColor|Specular_Color|specular_color|CoatColor|coatColor|Coat_Color|coat_color|FuzzColor|fuzzColor|Fuzz_Color|fuzz_color|SheenColor|sheenColor|Sheen_Color|sheen_color|EmissionColor|emissionColor|Emission_Color|emission_color)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseWeight|baseWeight|base_weight|SpecularWeight|specularWeight|specular_weight|SpecularAnisotropyAngle|specularAnisotropyAngle|specular_anisotropy_angle|CoatWeight|coatWeight|coat_weight|CoatRoughness|coatRoughness|coat_roughness|CoatRoughnessAnisotropy|coatRoughnessAnisotropy|coat_roughness_anisotropy|CoatAnisotropyAngle|coatAnisotropyAngle|coat_anisotropy_angle|CoatDarkening|coatDarkening|coat_darkening|CoatNormal|coatNormal|coat_normal|TransmissionWeight|transmissionWeight|transmission_weight|TransmissionDepth|transmissionDepth|transmission_depth|TransmissionScatterAnisotropy|transmissionScatterAnisotropy|transmission_scatter_anisotropy|TransmissionDispersionScale|transmissionDispersionScale|transmission_dispersion_scale|TransmissionDispersionAbbeNumber|transmissionDispersionAbbeNumber|transmission_dispersion_abbe_number|Translucency|translucency|TranslucencyWeight|translucencyWeight|translucency_weight|SubsurfaceWeight|subsurfaceWeight|subsurface_weight|SubsurfaceRadius|subsurfaceRadius|subsurface_radius|SubsurfaceRadiusScale|subsurfaceRadiusScale|subsurface_radius_scale|SubsurfaceScatterAnisotropy|subsurfaceScatterAnisotropy|subsurface_scatter_anisotropy|FuzzWeight|fuzzWeight|fuzz_weight|FuzzRoughness|fuzzRoughness|fuzz_roughness|SheenWeight|sheenWeight|sheen_weight|EmissionWeight|emissionWeight|emission_weight|EmissionLuminance|emissionLuminance|emission_luminance|ThinFilmWeight|thinFilmWeight|thin_film_weight|ThinFilmThickness|thinFilmThickness|thin_film_thickness|ThinWalled|thinWalled|thin_walled|IOR|Ior|ior|SpecularIOR|specularIOR|specular_ior|CoatIOR|coatIOR|coat_ior|ThinFilmIOR|thinFilmIOR|thin_film_ior|IndexOfRefraction|indexOfRefraction|index_of_refraction)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceMask|subsurfaceMask|Subsurface_Mask|subsurface_mask|SSSMask|sssMask|SSS_Mask|sss_mask|TransmissionMask|transmissionMask|Transmission_Mask|transmission_mask|TranslucencyMask|translucencyMask|Translucency_Mask|translucency_mask|SpecularLevel|specularLevel|Specular_Level|specular_level|SpecularAmount|specularAmount|Specular_Amount|specular_amount|CoatMask|coatMask|Coat_Mask|coat_mask|SheenMask|sheenMask|Sheen_Mask|sheen_mask)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseColor|baseColor|basecolor|Base_Color|base_color|Albedo|albedo|Diffuse|diffuse|Diff|diff|Color|color|Colour|colour|Col|col|Base|base)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpeg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tga'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.png'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tif'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tiff'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.bmp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.webp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
         }
       }
     },
@@ -227,43 +577,158 @@
         "data_type": null,
         "compression": "pxr24",
         "compression_level": null,
-        "ocioconvert": "srgb_texture"
+        "ocioconvert": "rendering"
       },
       "rules": {
-        "'%(img_type)s' == 'float'": {
+        "re.search('.*[/_.-][rR][aA][wW][/_.-].*|.*[/_.-][rR][aA][wW]\\\\..*|.*_raw_.*|.*_raw\\\\..*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
-            "ocioconvert": "rendering"
-          }
+            "ocioconvert": "data"
+          },
+          "break": true
         },
-        "'%(img_ext)s'.lower() == '.hdr'": {
+        "re.search('.*[/_.-](data|noncolor|non_color|utility_raw)[/_.-].*|.*_(data|noncolor|non_color|utility_raw)_.*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
-            "ocioconvert": "srgb_linear"
-          }
+            "ocioconvert": "data"
+          },
+          "break": true
         },
-        "'%(img_ext)s'.lower() == '.exr'": {
-          "args": {
-            "ocioconvert": "rendering"
-          }
-        },
-        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(ACEScg|acescg|lin_ap1|lin_acescg).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "ACEScg"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(ACEScct|acescct).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACEScct"
+          },
+          "break": true
+        },
+        "re.search('.*(ACES2065-1|aces2065_1|lin_ap0).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "ACES2065-1"
+          },
+          "break": true
+        },
+        "re.search('.*(Linear Rec\\\\.2020|lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "Linear Rec.2020"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(Linear Rec\\\\.709|lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb).*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "srgb_linear"
-          }
+          },
+          "break": true
         },
-        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+        "re.search('.*(g22_rec709|g22_encoded_rec709).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "Gamma 2.2 Encoded Rec.709"
+          },
+          "break": true
+        },
+        "re.search('.*(srgb_encoded_p3d65|srgb_p3d65|srgb_displayp3).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "sRGB Encoded P3-D65"
+          },
+          "break": true
+        },
+        "re.search('.*[/_.-](sRGB|srgb|srgb_tx|srgb_texture)[/_.-].*|.*_(sRGB|srgb|srgb_tx|srgb_texture)_.*', '%(img_name)s%(img_ext)s') is not None": {
           "args": {
             "ocioconvert": "srgb_texture"
-          }
+          },
+          "break": true
+        },
+        "re.search('.*(_(Normal|normal|NRM|nrm|Norm|norm|NormalGL|normalGL|NormalDX|normalDX|CoatNormal|coatNormal|Coat_Normal|coat_normal|Tangent|tangent|CoatTangent|coatTangent|Coat_Tangent|coat_tangent|Roughness|roughness|Rough|rough|Metallic|metallic|Metalness|metalness|Metal|metal|Height|height|Displacement|displacement|Disp|disp|Bump|bump|AmbientOcclusion|ambientOcclusion|Occlusion|occlusion|AO|ao|Glossiness|glossiness|Gloss|gloss|Cavity|cavity|Curvature|curvature|Thickness|thickness|Anisotropy|anisotropy|Aniso|aniso|AnisotropyLevel|anisotropyLevel|Anisotropy_Level|anisotropy_level|AnisoLevel|anisoLevel|Aniso_Level|aniso_level|AnisotropyAngle|anisotropyAngle|Anisotropy_Angle|anisotropy_angle|AnisoAngle|anisoAngle|Aniso_Angle|aniso_angle|Mask|mask|ID|id|MatID|matid|Opacity|opacity|Alpha|alpha|_nm|_nrm|_normal|_rough|_roughness|_rm|_metal|_metallic|_metalness|_mm|_height|_hm|_disp|_dm|_bump|_ao|_occ|_gloss|_gm|_cavity|_cm|_curv|_thick|_aniso|_anisotropy|_anisolevel|_aniso_level|_anisotropy_level|_anisoangle|_aniso_angle|_anisotropy_angle|_mask|_id|_opacity|_alpha|_arm|_orm|_om)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceColor|subsurfaceColor|Subsurface_Color|subsurface_color|SSSColor|sssColor|SSS_Color|sss_color|TransmissionColor|transmissionColor|Transmission_Color|transmission_color|TranslucencyColor|translucencyColor|Translucency_Color|translucency_color|SpecularColor|specularColor|Specular_Color|specular_color|CoatColor|coatColor|Coat_Color|coat_color|FuzzColor|fuzzColor|Fuzz_Color|fuzz_color|SheenColor|sheenColor|Sheen_Color|sheen_color|EmissionColor|emissionColor|Emission_Color|emission_color)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseWeight|baseWeight|base_weight|SpecularWeight|specularWeight|specular_weight|SpecularAnisotropyAngle|specularAnisotropyAngle|specular_anisotropy_angle|CoatWeight|coatWeight|coat_weight|CoatRoughness|coatRoughness|coat_roughness|CoatRoughnessAnisotropy|coatRoughnessAnisotropy|coat_roughness_anisotropy|CoatAnisotropyAngle|coatAnisotropyAngle|coat_anisotropy_angle|CoatDarkening|coatDarkening|coat_darkening|CoatNormal|coatNormal|coat_normal|TransmissionWeight|transmissionWeight|transmission_weight|TransmissionDepth|transmissionDepth|transmission_depth|TransmissionScatterAnisotropy|transmissionScatterAnisotropy|transmission_scatter_anisotropy|TransmissionDispersionScale|transmissionDispersionScale|transmission_dispersion_scale|TransmissionDispersionAbbeNumber|transmissionDispersionAbbeNumber|transmission_dispersion_abbe_number|Translucency|translucency|TranslucencyWeight|translucencyWeight|translucency_weight|SubsurfaceWeight|subsurfaceWeight|subsurface_weight|SubsurfaceRadius|subsurfaceRadius|subsurface_radius|SubsurfaceRadiusScale|subsurfaceRadiusScale|subsurface_radius_scale|SubsurfaceScatterAnisotropy|subsurfaceScatterAnisotropy|subsurface_scatter_anisotropy|FuzzWeight|fuzzWeight|fuzz_weight|FuzzRoughness|fuzzRoughness|fuzz_roughness|SheenWeight|sheenWeight|sheen_weight|EmissionWeight|emissionWeight|emission_weight|EmissionLuminance|emissionLuminance|emission_luminance|ThinFilmWeight|thinFilmWeight|thin_film_weight|ThinFilmThickness|thinFilmThickness|thin_film_thickness|ThinWalled|thinWalled|thin_walled|IOR|Ior|ior|SpecularIOR|specularIOR|specular_ior|CoatIOR|coatIOR|coat_ior|ThinFilmIOR|thinFilmIOR|thin_film_ior|IndexOfRefraction|indexOfRefraction|index_of_refraction)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(SubsurfaceMask|subsurfaceMask|Subsurface_Mask|subsurface_mask|SSSMask|sssMask|SSS_Mask|sss_mask|TransmissionMask|transmissionMask|Transmission_Mask|transmission_mask|TranslucencyMask|translucencyMask|Translucency_Mask|translucency_mask|SpecularLevel|specularLevel|Specular_Level|specular_level|SpecularAmount|specularAmount|Specular_Amount|specular_amount|CoatMask|coatMask|Coat_Mask|coat_mask|SheenMask|sheenMask|Sheen_Mask|sheen_mask)).*', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "data"
+          },
+          "break": true
+        },
+        "re.search('.*(_(BaseColor|baseColor|basecolor|Base_Color|base_color|Albedo|albedo|Diffuse|diffuse|Diff|diff|Color|color|Colour|colour|Col|col|Base|base)).*\\\\.(png|jpg|jpeg|tga|tif|tiff|bmp|webp)$', '%(img_name)s%(img_ext)s') is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.jpeg'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tga'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.png'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tif'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.tiff'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.bmp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.webp'": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          },
+          "break": true
+        },
+        "'%(img_ext)s' == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          },
+          "break": true
         }
       }
     }
