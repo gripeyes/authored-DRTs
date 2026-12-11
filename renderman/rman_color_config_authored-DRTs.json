@@ -1,0 +1,271 @@
+{
+  "help": [
+    "RenderMan texture defaults for the authored-DRTs OCIO configs.",
+    "EXR defaults to the rendering space; HDR defaults to linear Rec.709.",
+    "Review source color spaces, especially HDRI EXRs and non-color maps."
+  ],
+  "ocio_aliases": {
+    "rendering": "rendering",
+    "srgb_texture": "srgbtex",
+    "srgb_linear": "srgblin",
+    "data": "data",
+    "ACEScg": "acescg",
+    "Linear Rec.2020": "linrec2020"
+  },
+  "ocio_aliases_help": {
+    "rendering": "Already in the selected rendering space.",
+    "srgb_texture": "sRGB-encoded color texture.",
+    "srgb_linear": "Linear Rec.709/sRGB, including typical HDRIs.",
+    "data": "Non-color data; no color conversion.",
+    "ACEScg": "Linear ACEScg (AP1).",
+    "Linear Rec.2020": "Linear Rec.2020."
+  },
+  "conversion_rules": {
+    "pattern": {
+      "args": {
+        "texture_type": "regular",
+        "smode": "periodic",
+        "tmode": "periodic",
+        "texture_format": "openexr",
+        "texture_filter": "catmull-rom",
+        "resize": "round-",
+        "data_type": "half",
+        "compression": "pxr24",
+        "compression_level": null,
+        "ocioconvert": "srgb_texture"
+      },
+      "rules": {
+        "'%(img_type)s' == 'float'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          }
+        },
+        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          }
+        },
+        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          }
+        },
+        "re.search(r'(?:^|[_\\.\\-])(raw|data|noncolor|non_color|normal|normalgl|normaldx|nrm|roughness|rough|metallic|metalness|metal|height|displacement|disp|bump|ambientocclusion|occlusion|ao|glossiness|gloss|cavity|curvature|thickness|anisotropy|aniso|mask|opacity|alpha|orm|arm)(?:$|[_\\.\\-])', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "data"
+          }
+        },
+        "'%(node_type)s' in ('PxrBump', 'PxrNormalMap')": {
+          "args": {
+            "ocioconvert": "data"
+          }
+        },
+        "'%(node_type)s' == 'PxrBumpRoughness'": {
+          "args": {
+            "texture_format": "openexr",
+            "data_type": "half",
+            "texture_filter": "box",
+            "compression": "pxr24",
+            "mipfilter": "box",
+            "resize": "round-",
+            "ocioconvert": "data",
+            "bumprough": {
+              "factor": 2.0,
+              "normalmap": 0,
+              "invert": 0,
+              "invertU": 0,
+              "invertV": 0,
+              "refit": 1
+            }
+          }
+        },
+        "%(img_atlas)d == True": {
+          "args": {
+            "smode": "clamp",
+            "tmode": "clamp"
+          }
+        }
+      }
+    },
+    "light": {
+      "args": {
+        "texture_type": "regular",
+        "smode": "black",
+        "tmode": "black",
+        "texture_format": "openexr",
+        "texture_filter": "gaussian",
+        "resize": "round-",
+        "data_type": null,
+        "compression": "pxr24",
+        "compression_level": null,
+        "ocioconvert": "srgb_linear"
+      },
+      "rules": {
+        "'%(img_type)s' == 'float'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          }
+        },
+        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          }
+        },
+        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          }
+        },
+        "'%(node_type)s' == 'PxrDomeLight'": {
+          "args": {
+            "texture_type": "envlatl",
+            "smode": "periodic",
+            "tmode": "clamp"
+          }
+        }
+      }
+    },
+    "lightfilter": {
+      "args": {
+        "texture_type": "regular",
+        "smode": "black",
+        "tmode": "black",
+        "texture_format": "openexr",
+        "texture_filter": "gaussian",
+        "resize": "round-",
+        "data_type": "half",
+        "compression": "pxr24",
+        "compression_level": null,
+        "ocioconvert": "srgb_texture"
+      },
+      "rules": {
+        "'%(img_type)s' == 'float'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          }
+        },
+        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          }
+        },
+        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          }
+        }
+      }
+    },
+    "imageplane": {
+      "args": {
+        "texture_type": "regular",
+        "smode": "black",
+        "tmode": "black",
+        "texture_format": "openexr",
+        "texture_filter": "catmull-rom",
+        "resize": "up-",
+        "data_type": null,
+        "compression": "pxr24",
+        "compression_level": null,
+        "ocioconvert": "srgb_texture"
+      },
+      "rules": {
+        "'%(img_type)s' == 'float'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.hdr'": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "'%(img_ext)s'.lower() == '.exr'": {
+          "args": {
+            "ocioconvert": "rendering"
+          }
+        },
+        "re.search(r'(?:acescg|lin_ap1|lin_acescg)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "ACEScg"
+          }
+        },
+        "re.search(r'(?:lin_rec2020|linrec2020|linear_rec2020|lin_bt2020|linear_bt2020)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "Linear Rec.2020"
+          }
+        },
+        "re.search(r'(?:lin_rec709|linrec709|linear_rec709|lin_srgb|linear_srgb)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_linear"
+          }
+        },
+        "re.search(r'(?:srgb_texture|srgb_tx)', '%(img_name)s', flags=re.IGNORECASE) is not None": {
+          "args": {
+            "ocioconvert": "srgb_texture"
+          }
+        }
+      }
+    }
+  }
+}

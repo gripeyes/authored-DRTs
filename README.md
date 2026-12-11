@@ -52,6 +52,12 @@ Choose `config-2020.ocio` for a Linear Rec.2020 pipeline: existing scene-linear 
 
 Choose `config-acescg-ocio2.4.ocio` for an ACEScg pipeline: ACES camera input transforms, ACES2065-1 interchange, ACEScg rendering/compositing, or ACEScct grading are part of the workflow. ACEScg uses the ACES AP1 RGB primaries with a D60 reference white.
 
+### RenderMan texture manager
+
+Set `RMAN_COLOR_CONFIG_DIR` to the absolute path of this repository's `renderman` directory before launching Houdini. The included `rman_color_config_authored-DRTs.json` provides RenderMan's texture-manager menus and initial conversion settings for both configs. RenderMan matches the JSON to the OCIO config's parent directory, so if you rename or move the configs into a differently named directory, rename the JSON to match that directory.
+
+The rules default EXRs and other floating-point textures to the selected rendering space, HDR files to linear Rec.709, and byte color images to sRGB. Common named data maps and normal/bump nodes are treated as data; a few explicit linear-space filename tags are recognized. These rules are separate from OCIO file rules and do not reproduce all of them. Check the source space for each texture, particularly HDRI EXRs, scalar maps, and explicitly tagged images. Existing saved texture-manager settings may need review. Use separate texture caches for Rec.2020 and ACEScg projects and regenerate converted textures when switching working spaces.
+
 The D60/D65 labels in the ACES view menu refer to the ACES 2.0 output transform white-point treatment. They do not change the ACEScg working space itself. Use the D60 view when you want the ACES D60 output intent; use D65 when the output transform is intended to align with a D65 display environment.
 
 Reference material:
